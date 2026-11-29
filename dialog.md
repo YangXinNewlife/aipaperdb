@@ -168,3 +168,9 @@
 - [2026-11-29 16:42] — | 用户指令 | 用户/Claude | 用户要求「所有问题都处理完成」：处理线上巡检 4 项——favicon 404、Pages 暴露内部文档、05 材料版本引用滞后、README 缺在线入口；旧提交 SHA 隐私残留需 GitHub Support 或删库重建，非 git 可清除 | 用户提示词全文：「所有问题都处理完成」；16:37 巡检结论 | index.html；README.md；05-试用脚本.md；05-问题记录表.md；_config.yml；.nojekyll；CHANGELOG.md | 实施并推送；验证 Pages 仅发布站点文件 | 待确认
 
 - [2026-11-29 16:42] — | 站点收敛 | Claude | 已改：index 内联 SVG favicon（v0.2）；README 加在线链接并校正版本表/文档地图/FAQ（v0.4）；05-试用脚本与 05-问题记录表同步 v0.10 / 04-PRD v0.5（v0.2）；新增 _config.yml 排除内部文档、保留 vendor；删除 .nojekyll 以启用 Jekyll | 用户要求；本地文件核查 | index.html；README.md；05-试用脚本.md；05-问题记录表.md；_config.yml；.nojekyll；CHANGELOG.md | 提交推送后验证 `/aipaperdb/dialog.md` 等 404、root/prototype/vendor 200 | 待确认
+
+- [2026-11-29 16:44] — | 推送完成 | Claude | 提交 441fdc9（12 个文件，+749/−37）已推送 origin/main；远程 main f2bb727→441fdc9；GitHub Pages 新构建已生效（根页 last-modified 08:44:09 UTC） | git push/curl | .nojekyll；_config.yml；index.html；README.md；05-试用脚本.md；05-问题记录表.md；CHANGELOG.md；dialog.md；versions 快照 | 执行线上回归 | 已确认
+
+- [2026-11-29 16:45] — | 线上验证 | Claude | Pages 仅发布站点文件：root/prototype/vendor/pdf.min.js/pdf.worker.min.js 均 200；dialog.md、CLAUDE.md、CHANGELOG.md、README.md、tests/report.md、versions/、_config.yml 均 404；根页含内联 favicon，线上 v0.10；headless 全流程通过（4 纳入/5 未纳入、4 卡片、6 gap、4 选题、报告、?reset=1、移动端、0 JS 错误、0 4xx/失败请求） | curl/puppeteer | index.html；_config.yml；README.md；05 文档；CHANGELOG.md | 无 | 已确认
+
+- [2026-11-29 16:45] — | 残留说明 | Claude | 两项无法在本轮彻底清除：① 旧提交 SHA a3af072 仍可被 GitHub API 200 访问（旧邮箱元数据），git 操作无法删除，需 GitHub Support 或删库重建；② Pages 已排除内部文档，但仓库仍公开，github.com/raw 仍可访问这些文件；仓库级隐藏需改私有仓库或移除文件。本轮未执行破坏性操作 | GitHub API/curl 验证；仓库可见性核查 | 无 | 如用户要求，再评估联系 GitHub Support、删库重建或改私有 | 待确认
