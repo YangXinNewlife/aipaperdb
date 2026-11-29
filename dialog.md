@@ -112,3 +112,5 @@
 - [2026-11-29 15:02] — | 手册同步 | Claude | 06-用户手册.md v0.1→v0.2：适用原型改为 v0.8，补充右侧常驻「操作流程 + 本页怎么做」说明；首版快照 versions/06-用户手册_v0.1_1129.md | 原型 v0.8 | 06-用户手册.md（v0.2）；versions 快照；CHANGELOG.md | 用户阅读 | 待确认
 
 - [2026-11-29 15:04] — | 提交请求 | 用户/Claude | 用户要求「git提交」：提交当前全部变更（prototype v0.8、04-PRD v0.4、06-用户手册 v0.2、versions 快照、CHANGELOG、dialog）至 origin/main | 用户提示词全文：「git提交」 | 待提交文件 | git add/commit/push；完成后登记 commit hash | 已确认
+
+- [2026-11-29 15:05] — | 推送完成 | Claude | 提交 8dff108（15 个文件，+14118/−166）已推送至 origin/main；远程 main 由 7a1bb90 更新为 8dff108；本记录随第二次提交推送 | git push 成功 | dialog.md | 保持远端台账同步 | 已确认
