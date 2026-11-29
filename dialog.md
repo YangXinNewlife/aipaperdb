@@ -126,3 +126,5 @@
 - [2026-11-29 15:13] — | 发布请求 | 用户/Claude | 用户要求用 GitHub Pages（github.io）发布公网展示；核查 Pages 未启用（site/API 均 404）；计划新增 index.html（跳转 prototype.html）与 .nojekyll，提交推送；Pages 启用需在 GitHub 仓库 Settings→Pages 选择 main/(root)，或由用户提供管理凭据后通过 API 开启 | 用户提示词全文：「我要用github.io发布公网展示」；curl Pages 404 | index.html（待创建）；.nojekyll（待创建）；CHANGELOG.md；dialog.md | 准备站点文件并推送；提供启用步骤 | 已确认
 
 - [2026-11-29 15:13] — | 站点准备 | Claude | 新增 index.html v0.1（跳转 prototype.html）与 .nojekyll；已准备 GitHub Pages main/(root) 发布；当前 Pages 未启用（404），需用户在 Settings→Pages 选择 main/(root) 或提供管理凭据授权 API 开启 | 用户要求；curl Pages 404 | index.html（新建）；.nojekyll（新建）；CHANGELOG.md | 提交推送；用户启用 Pages 后验证 URL | 已确认
+
+- [2026-11-29 15:14] — | 推送完成 | Claude | 提交 4cf3d55（.nojekyll/index.html/CHANGELOG/dialog，4 个文件 +54）已推送至 origin/main；Pages 未启用（404），等待用户在 Settings→Pages 选择 main/(root)；本记录随第二次提交推送 | git push 成功 | dialog.md | 用户启用 Pages 后验证 https://yangxinnewlife.github.io/aipaperdb/ | 已确认
