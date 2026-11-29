@@ -138,3 +138,15 @@
 - [2026-11-29 15:41] — | 提交请求 | 用户/Claude | 用户要求「提交」：提交当前全部变更（prototype v0.9 + vendor PDF.js、04-PRD v0.5、06-用户手册 v0.3、README v0.2、versions 快照、CHANGELOG、dialog）至 origin/main | 用户提示词全文：「提交」 | 待提交文件 | git add/commit/push；完成后登记 commit hash | 已确认
 
 - [2026-11-29 15:42] — | 推送完成 | Claude | 提交 8e491d9（13 个文件，+3461/−120）已推送至 origin/main；远程 main 由 df1c82c 更新为 8e491d9；包含 prototype v0.9、vendor PDF.js、PRD v0.5、手册 v0.3、README v0.2、versions 快照；本记录随第二次提交推送 | git push 成功 | dialog.md | 保持台账同步；GitHub Pages 启用后线上为 v0.9 | 已确认
+
+- [2026-11-29 15:47] — | 数据清理咨询 | 用户/Claude | 用户要求「清空服务历史数据」；当前服务为 GitHub Pages 静态站，无后端/账号，应用数据仅为浏览器 localStorage；可能指浏览器本地数据、GitHub 提交历史、versions 快照或 Pages/Actions 历史；清理 GitHub 历史/versions 属破坏性操作；未执行任何清理 | 用户提示词全文：「清空服务历史数据」；架构核查 | 无 | 向用户确认清理对象 | 待确认
+
+- [2026-11-29 15:47] — | 数据清理 | 用户/Claude | 用户选择「清空浏览器本地数据」；应用为 GitHub Pages 静态站，无服务端数据；数据存于 localStorage key gap2topic-proto-v01；无法远程操作用户浏览器；指导使用 设置→删除项目（重置 localStorage）或控制台 removeItem；未改代码 | 用户选项答复；代码核查 | 无 | 用户在浏览器执行清理；如需一键重置链接可加 ?reset=1 | 已确认
+
+- [2026-11-29 15:49] — | 数据清理 | 用户/Claude | 用户要求清空本地生成的历史用户记录；确认应用数据仅存在浏览器 localStorage（key gap2topic-proto-v01），无服务端集中数据；无法远程删除用户浏览器数据；指导使用线上 设置→删除项目 或控制台 removeItem；未改代码 | 用户提示词全文：「清空本地生成的历史用户记录」 | 无 | 用户在本机执行；如需 ?reset=1 一键重置可加 | 已确认
+
+- [2026-11-29 15:53] — | 数据清理咨询 | 用户/Claude | 用户要求「github也同步处理」；可能指 GitHub Pages 站点 localStorage 重置、GitHub 提交历史重写、历史文件/快照删除、Pages/Actions 历史清理；其中提交历史/文件删除不可逆且涉及项目纪律；未执行任何 GitHub 操作 | 用户提示词全文：「github也同步处理」 | 无 | 向用户确认 GitHub 处理范围 | 待确认
+
+- [2026-11-29 15:53] — | 范围确认 | 用户/Claude | 用户选择「GitHub Pages 站点重置」：新增 设置→清空本地历史记录 与 ?reset=1 链接，推送后清空当前浏览器 localStorage；不清 GitHub 提交历史/versions | 用户选项答复 | prototype v0.10；README v0.3；06-用户手册 v0.4；CHANGELOG.md | 实施并推送 | 已确认
+
+- [2026-11-29 15:57] — | 功能交付 | Claude | prototype v0.10：设置→清空本地历史记录 + ?reset=1；清除所有 gap2topic- localStorage；仅当前浏览器；Chrome 本地测试通过（旧项目/额外 key 清除、URL 去参、toast 显示）；README/手册同步 | 用户要求；Chrome 测试 | prototype.html（v0.10）；README.md（v0.3）；06-用户手册.md（v0.4）；versions 快照；CHANGELOG.md | 提交推送后线上验证 | 待确认

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gap2Topic · 交互原型 v0.9</title>
+<title>Gap2Topic · 交互原型 v0.10</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d4af37'/%3E%3Ctext x='32' y='44' font-size='36' font-family='Arial' font-weight='700' text-anchor='middle' fill='%230a0a0a'%3EG%3C/text%3E%3C/svg%3E">
 <style>
   :root {
@@ -271,7 +271,7 @@
     <div class="logo" aria-hidden="true">G</div>
     <div>
       <strong>Gap2Topic</strong>
-      <small>交互原型 v0.9 · 演示数据</small>
+      <small>交互原型 v0.10 · 演示数据</small>
     </div>
   </div>
   <div class="topbar-project">
@@ -1417,7 +1417,7 @@ function renderModal() {
   const m = state.modal;
   let body = '';
   if (m.type === 'help') {
-    body = `<h2>帮助</h2><p>这是 Gap2Topic 的交互原型 v0.9，不是成品。选择文件会读取 PDF 前 2 页文本，用于判断是否与项目名称/研究方向相关；论文卡片/gap/选题仍为演示数据；文件不上传。建议按试用脚本体验完整流程。</p>
+    body = `<h2>帮助</h2><p>这是 Gap2Topic 的交互原型 v0.10，不是成品。选择文件会读取 PDF 前 2 页文本，用于判断是否与项目名称/研究方向相关；论文卡片/gap/选题仍为演示数据；文件不上传。建议按试用脚本体验完整流程。</p>
       <ul><li>步骤条可前后切换；未完成前置步骤会提示。</li><li>每个按钮都有响应；证据可点开抽屉。</li><li>报告页可下载 Markdown 或打印为 PDF。</li></ul>
       <div class="modal-actions"><button type="button" class="btn primary" data-action="close-modal">知道了</button></div>`;
   } else if (m.type === 'settings') {
@@ -1427,6 +1427,7 @@ function renderModal() {
       <div class="note">文件在浏览器内读取前 2 页文本用于相关性判断；不上传、不持久化正文；卡片/gap/选题为演示数据。</div>
       <div class="modal-actions">
         <button type="button" class="btn" data-action="new-project">新建项目</button>
+        <button type="button" class="btn danger" data-action="clear-local">清空本地历史记录</button>
         <button type="button" class="btn danger" data-action="delete-project">删除项目</button>
         <button type="button" class="btn primary" data-action="close-modal">关闭</button>
       </div>`;
@@ -1436,6 +1437,9 @@ function renderModal() {
   } else if (m.type === 'deleteConfirm') {
     body = `<h2>删除项目？</h2><p>将清除当前项目的文件清单、分析结果与追问记录；此操作不可撤销。</p>
       <div class="modal-actions"><button type="button" class="btn" data-action="close-modal">取消</button><button type="button" class="btn danger" data-action="delete-confirm">确认删除</button></div>`;
+  } else if (m.type === 'clearLocalConfirm') {
+    body = `<h2>清空本地历史记录？</h2><p>将删除当前浏览器中保存的项目、文件清单、分析结果、gap/选题选择与追问记录；不可恢复。</p><p class="tiny">只影响当前浏览器 + 当前站点域名，其他访客不受影响。</p>
+      <div class="modal-actions"><button type="button" class="btn" data-action="close-modal">取消</button><button type="button" class="btn danger" data-action="clear-local-confirm">确认清空</button></div>`;
   } else if (m.type === 'editPaper') {
     const p = state.papers.find(x => x.id === m.paperId);
     if (!p) { state.modal = null; root.innerHTML = ''; return; }
@@ -1568,12 +1572,16 @@ function submitRegenerate(id) {
   }, 1100);
 }
 
-function resetProject(isDelete) {
+function resetProject(isDelete, actionLabel) {
   if (analysisTimer) { clearInterval(analysisTimer); analysisTimer = null; }
-  try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
+  try {
+    Object.keys(localStorage)
+      .filter(k => k.startsWith('gap2topic-'))
+      .forEach(k => localStorage.removeItem(k));
+  } catch (e) { /* ignore */ }
   state = defaultState();
   render();
-  toast(isDelete ? '项目已删除' : '已新建项目');
+  toast(actionLabel || (isDelete ? '项目已删除' : '已新建项目'));
 }
 
 const RELEVANCE_STOP = new Set([
@@ -1950,6 +1958,8 @@ document.addEventListener('click', (e) => {
     case 'recheck-relevance': recheckRelevance(); break;
     case 'start-analysis': startAnalysis(); break;
     case 'new-project': state.modal = { type: 'newConfirm' }; render(); break;
+    case 'clear-local': state.modal = { type: 'clearLocalConfirm' }; render(); break;
+    case 'clear-local-confirm': resetProject(true, '本地历史记录已清空（仅当前浏览器）'); break;
     case 'new-confirm': resetProject(false); break;
     case 'delete-project': state.modal = { type: 'deleteConfirm' }; render(); break;
     case 'delete-confirm': resetProject(true); break;
@@ -2049,9 +2059,20 @@ document.addEventListener('drop', (e) => {
 });
 
 /* ---------- Init ---------- */
+const resetRequested = new URLSearchParams(location.search).get('reset') === '1';
+if (resetRequested) {
+  try {
+    Object.keys(localStorage)
+      .filter(k => k.startsWith('gap2topic-'))
+      .forEach(k => localStorage.removeItem(k));
+  } catch (e) { /* ignore */ }
+  try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ }
+}
 loadState();
 render();
-if (state.analysis === 'done' && state.page === 'upload') {
+if (resetRequested) {
+  setTimeout(() => toast('本地历史记录已清空（仅当前浏览器）'), 300);
+} else if (state.analysis === 'done' && state.page === 'upload') {
   setTimeout(() => toast('已恢复上次项目；当前为演示数据'), 300);
 }
 </script>

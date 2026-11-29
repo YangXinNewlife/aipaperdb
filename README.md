@@ -5,8 +5,8 @@
 > 批量 PDF → 研究缺口（gap）→ 候选选题 → 四维评估 → 可导出报告
 
 **仓库**：https://github.com/YangXinNewlife/aipaperdb
-**当前原型**：`prototype.html` v0.9
-**文档版本**：README v0.2（2026-11-29）
+**当前原型**：`prototype.html` v0.10
+**文档版本**：README v0.3（2026-11-29）
 
 ---
 
@@ -160,7 +160,7 @@ flowchart LR
 | [05-试用脚本.md](05-试用脚本.md) | v0.1 | 4 个日常任务、观察点、访谈问题 |
 | [05-问题记录表.md](05-问题记录表.md) | v0.1 | 试用问题记录表 |
 | [06-用户手册.md](06-用户手册.md) | v0.3 | 操作流程、逐页步骤、常见问题 |
-| [prototype.html](prototype.html) | v0.9 | 静态 HTML + vendor PDF.js 交互原型 |
+| [prototype.html](prototype.html) | v0.10 | 静态 HTML + vendor PDF.js 交互原型 |
 | [index.html](index.html) | v0.1 | GitHub Pages 入口，自动跳转 prototype.html |
 | [vendor/](vendor/) | PDF.js 3.11.174 | 本地 PDF 文本提取依赖（Apache-2.0） |
 | [CHANGELOG.md](CHANGELOG.md) | — | 版本对照表与变更记录 |
@@ -179,11 +179,11 @@ flowchart LR
 | 01-需求确认清单.md | v0.2 | `versions/01-需求确认清单_v0.1_1129.md` |
 | 02-产品形态说明书.md | v0.2 | `versions/02-产品形态说明书_v0.1_1129.md` |
 | 04-PRD.md | v0.5 | `versions/04-PRD_v0.4_1129.md` |
-| prototype.html | v0.9 | `versions/prototype_v0.8_1129.html` |
+| prototype.html | v0.10 | `versions/prototype_v0.9_1129.html` |
 | 05-试用脚本.md | v0.1 | — |
 | 05-问题记录表.md | v0.1 | — |
 | 06-用户手册.md | v0.3 | `versions/06-用户手册_v0.2_1129.md` |
-| README.md | v0.2 | `versions/README_v0.1_1129.md` |
+| README.md | v0.3 | `versions/README_v0.2_1129.md` |
 
 > 完整历史快照在 `versions/`；版本变更记录以 [CHANGELOG.md](CHANGELOG.md) 为准。
 
@@ -303,6 +303,7 @@ cp versions/prototype_v0.7_1129.html prototype.html
 | 改了文件清单，卡片没变？ | 点「重新分析」 |
 | 数据会上传吗？ | 不会；只读取元数据，数据存在浏览器本地 |
 | 怎么回到初始状态？ | 设置 → 删除项目；或刷新页面重新操作 |
+| 怎么清空本地历史记录？ | 设置 → 清空本地历史记录；或打开 `prototype.html?reset=1`。只影响当前浏览器。 |
 | 打印是黑底吗？ | 不会；打印/另存 PDF 自动白底黑字 |
 
 更完整的操作说明见 [06-用户手册.md](06-用户手册.md)。
@@ -312,7 +313,7 @@ cp versions/prototype_v0.7_1129.html prototype.html
 ## 13. 下一步
 
 - 按 [05-试用脚本.md](05-试用脚本.md) 完成同学试用，汇总 [05-问题记录表.md](05-问题记录表.md)；
-- 按反馈修改原型（当前 v0.9 → 下一版），保持版本快照与台账；
+- 按反馈修改原型（当前 v0.10 → 下一版），保持版本快照与台账；
 - 补 03 竞品分析（联网恢复后）；
 - 用户确认后，再决定是否进入真实解析/MVP 代码开发。
 

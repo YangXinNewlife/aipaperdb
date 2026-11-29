@@ -9,11 +9,11 @@
 | 01-需求确认清单.md | v0.2 | 2026-11-29 | versions/01-需求确认清单_v0.1_1129.md |
 | 02-产品形态说明书.md | v0.2 | 2026-11-29 | versions/02-产品形态说明书_v0.1_1129.md |
 | 04-PRD.md | v0.5 | 2026-11-29 | versions/04-PRD_v0.4_1129.md |
-| prototype.html | v0.9 | 2026-11-29 | versions/prototype_v0.8_1129.html |
+| prototype.html | v0.10 | 2026-11-29 | versions/prototype_v0.9_1129.html |
 | 05-试用脚本.md | v0.1 | 2026-11-29 | — |
 | 05-问题记录表.md | v0.1 | 2026-11-29 | — |
-| 06-用户手册.md | v0.3 | 2026-11-29 | versions/06-用户手册_v0.2_1129.md |
-| README.md | v0.2 | 2026-11-29 | versions/README_v0.1_1129.md |
+| 06-用户手册.md | v0.4 | 2026-11-29 | versions/06-用户手册_v0.3_1129.md |
+| README.md | v0.3 | 2026-11-29 | versions/README_v0.2_1129.md |
 | index.html | v0.1 | 2026-11-29 | — |
 
 ## 变更记录格式
@@ -155,6 +155,13 @@
 - 对应 dialog.md 记录：2026-11-29 15:30 需求变更；15:35 交付
 - 回滚方法：从 versions/ 复制 prototype_v0.8_1129.html 回项目根，重命名为 prototype.html；vendor 保留不影响旧版
 
+## prototype.html v0.10 — 2026-11-29 15:57
+
+- 变更文件：prototype.html（v0.9 → v0.10）
+- 变更原因：用户要求 GitHub 页面同步清理本地历史；新增 设置→清空本地历史记录、?reset=1 重置链接；清除所有 gap2topic- localStorage；仅影响当前浏览器
+- 对应 dialog.md 记录：2026-11-29 15:53 数据清理咨询；15:57 交付
+- 回滚方法：从 versions/ 复制 prototype_v0.9_1129.html 回项目根，重命名为 prototype.html，并在 dialog.md 登记回滚原因
+
 ## 06-用户手册.md v0.1 — 2026-11-29 14:51
 
 - 变更文件：06-用户手册.md（新建，v0.1）
@@ -176,6 +183,13 @@
 - 对应 dialog.md 记录：2026-11-29 15:30 需求变更；15:35 交付
 - 回滚方法：从 versions/ 复制 06-用户手册_v0.2_1129.md 回项目根，重命名为 06-用户手册.md，并在 dialog.md 登记回滚原因
 
+## 06-用户手册.md v0.4 — 2026-11-29 15:57
+
+- 变更文件：06-用户手册.md（v0.3 → v0.4）
+- 变更原因：同步 prototype v0.10：设置→清空本地历史记录与 ?reset=1
+- 对应 dialog.md 记录：2026-11-29 15:53 数据清理咨询；15:57 交付
+- 回滚方法：从 versions/ 复制 06-用户手册_v0.3_1129.md 回项目根，重命名为 06-用户手册.md，并在 dialog.md 登记回滚原因
+
 ## README.md v0.1 — 2026-11-29 15:08
 
 - 变更文件：README.md（新建，v0.1）
@@ -189,6 +203,13 @@
 - 变更原因：同步原型 v0.9 与 PRD v0.5：上传进度、内容相关性、纳入理由、vendor PDF.js、版本表更新
 - 对应 dialog.md 记录：2026-11-29 15:30 需求变更；15:35 交付
 - 回滚方法：从 versions/ 复制 README_v0.1_1129.md 回项目根，重命名为 README.md，并在 dialog.md 登记回滚原因
+
+## README.md v0.3 — 2026-11-29 15:57
+
+- 变更文件：README.md（v0.2 → v0.3）
+- 变更原因：同步 prototype v0.10：补充清空本地历史记录与 ?reset=1 重置链接
+- 对应 dialog.md 记录：2026-11-29 15:53 数据清理咨询；15:57 交付
+- 回滚方法：从 versions/ 复制 README_v0.2_1129.md 回项目根，重命名为 README.md，并在 dialog.md 登记回滚原因
 
 ## index.html v0.1 — 2026-11-29 15:13
 
