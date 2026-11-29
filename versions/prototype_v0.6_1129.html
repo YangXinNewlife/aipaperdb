@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gap2Topic · 交互原型 v0.6</title>
+<style>
+  :root {
+    --bg: #080808;
+    --surface: #121212;
+    --surface-2: #1a1a1a;
+    --ink: #f3eee3;
+    --muted: #b9ae9a;
+    --line: #2a2620;
+    --line-strong: #3d362b;
+    --brand: #d4af37;
+    --brand-hover: #e8c87a;
+    --brand-ink: #e8c87a;
+    --brand-soft: #2a2210;
+    --on-brand: #0a0a0a;
+    --accent: #c97b4a;
+    --accent-ink: #e0a070;
+    --accent-soft: #2e1c12;
+    --on-accent: #0a0a0a;
+    --good: #7bc99a;
+    --good-ink: #7bc99a;
+    --good-soft: #14261c;
+    --warn: #e0b84c;
+    --warn-ink: #e0b84c;
+    --warn-soft: #2e2410;
+    --bad: #e07a7a;
+    --bad-ink: #e07a7a;
+    --bad-soft: #2e1a1e;
+    --violet: #c9a7e8;
+    --violet-ink: #c9a7e8;
+    --violet-soft: #241a2a;
+    --slate: #b9c2cc;
+    --slate-ink: #b9c2cc;
+    --slate-soft: #1e2226;
+    --pink-ink: #e8a7b0;
+    --pink-soft: #2e1a20;
+    --shadow: 0 0 0 1px rgba(212,175,55,.05), 0 14px 34px rgba(0,0,0,.5);
+    --radius: 14px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: var(--font); background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.6; min-height: 100vh; background-image: radial-gradient(circle at 12% -8%, rgba(212,175,55,.10), transparent 38%), radial-gradient(circle at 88% -6%, rgba(201,123,74,.09), transparent 36%); background-attachment: fixed; }
+  button, input, textarea, select { font: inherit; }
+  button { cursor: pointer; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, [role="button"]:focus-visible { outline: 3px solid rgba(212,175,55,.4); outline-offset: 2px; }
+  .topbar { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 16px; padding: 10px 24px; background: rgba(8,8,8,.9); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); box-shadow: 0 1px 0 rgba(212,175,55,.05); }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 210px; }
+  .logo { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(135deg, var(--brand-hover), var(--accent)); color: var(--on-brand); display: grid; place-items: center; font-weight: 800; letter-spacing: -.04em; box-shadow: 0 0 18px rgba(212,175,55,.25); }
+  .brand strong { display: block; font-size: 15px; line-height: 1.2; }
+  .brand small { display: block; color: var(--muted); font-size: 11px; }
+  .topbar-project { flex: 1; display: flex; justify-content: center; }
+  .project-chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 14px; color: var(--muted); max-width: 52vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .topbar-actions { display: flex; gap: 8px; align-items: center; }
+  .stepper { display: flex; gap: 8px; padding: 12px 24px; background: var(--surface); border-bottom: 1px solid var(--line); overflow-x: auto; }
+  .step { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); padding: 8px 12px; border-radius: 999px; white-space: nowrap; font-weight: 600; }
+  .step .num { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); font-size: 12px; font-weight: 800; }
+  .step.active { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-ink); }
+  .step.active .num { background: var(--brand); color: var(--on-brand); }
+  .step.done { color: var(--good-ink); border-color: rgba(123,201,154,.35); background: var(--good-soft); }
+  .step.locked { opacity: .75; }
+  main { max-width: 1280px; margin: 0 auto; padding: 24px; }
+  .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+  .page-head h1 { margin: 0 0 4px; font-size: 24px; letter-spacing: -.02em; }
+  .page-head p { margin: 0; color: var(--muted); max-width: 780px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .btn { border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); border-radius: 10px; padding: 8px 14px; font-weight: 600; transition: .15s; }
+  .btn:hover { border-color: var(--brand); color: var(--brand-ink); }
+  .btn.primary { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+  .btn.primary:hover { background: var(--brand-hover); color: var(--on-brand); box-shadow: 0 0 18px rgba(212,175,55,.22); }
+  .btn.accent { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .btn.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+  .btn.ghost:hover { background: var(--surface-2); color: var(--ink); }
+  .btn.danger { background: var(--bad-soft); border-color: rgba(224,122,122,.4); color: var(--bad-ink); }
+  .btn:disabled { opacity: .7; cursor: not-allowed; }
+  .btn.small { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
+  .upload-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, .8fr); gap: 18px; align-items: start; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-weight: 700; margin-bottom: 6px; }
+  .field .hint { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .input, .textarea, .select { width: 100%; border: 1px solid var(--line-strong); border-radius: 10px; padding: 10px 12px; background: var(--surface); color: var(--ink); }
+  .textarea { min-height: 86px; resize: vertical; }
+  .input:focus, .textarea:focus, .select:focus { outline: 2px solid var(--brand-soft); border-color: var(--brand); }
+  .dropzone { border: 2px dashed var(--line-strong); border-radius: 14px; padding: 26px; text-align: center; background: var(--surface-2); transition: .15s; cursor: default; }
+  .dropzone.drag { border-color: var(--brand); background: var(--brand-soft); }
+  .dz-icon { font-size: 28px; }
+  .dropzone h3 { margin: 6px 0; }
+  .dropzone p { margin: 4px 0 14px; color: var(--muted); }
+  .file-list { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .file-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+  .file-row .name { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file-row .meta { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .file-row.failed { border-color: rgba(224,122,122,.4); background: var(--bad-soft); }
+  .progress-panel { margin-top: 18px; }
+  .progress-track { height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; border: 1px solid var(--line); }
+  .progress-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--brand), var(--accent)); transition: width .35s; box-shadow: 0 0 12px rgba(212,175,55,.35); }
+  .progress-meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .note { background: var(--brand-soft); border: 1px solid rgba(212,175,55,.25); border-radius: 10px; padding: 10px 12px; color: var(--brand-ink); font-size: 13px; }
+  .note.warn { background: var(--warn-soft); border-color: rgba(224,184,76,.35); color: var(--warn-ink); }
+  .stat-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; min-width: 120px; }
+  .stat strong { display: block; font-size: 18px; line-height: 1.2; }
+  .stat span { color: var(--muted); font-size: 12px; }
+  .paper-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .paper-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; box-shadow: var(--shadow); scroll-margin-top: 90px; }
+  .paper-card.highlight { outline: 3px solid var(--warn); outline-offset: 2px; }
+  .paper-card h3 { margin: 0 0 4px; font-size: 16px; line-height: 1.35; }
+  .paper-meta { color: var(--muted); font-size: 12px; margin-bottom: 10px; }
+  .paper-fields { display: grid; gap: 8px; }
+  .field-line { display: grid; grid-template-columns: 92px 1fr; gap: 8px; font-size: 13px; }
+  .field-line dt { color: var(--muted); }
+  .field-line dd { margin: 0; }
+  .paper-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .banner { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--warn-soft); border: 1px solid rgba(224,184,76,.35); color: var(--warn-ink); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; }
+  .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 12px; color: var(--muted); font-weight: 600; }
+  .chip.active { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-ink); }
+  .gap-list { display: flex; flex-direction: column; gap: 12px; }
+  .gap-card { display: grid; grid-template-columns: 30px 1fr; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; box-shadow: var(--shadow); }
+  .gap-card.selected { border-color: var(--brand); background: #1a1710; box-shadow: 0 0 0 1px rgba(212,175,55,.14), 0 12px 30px rgba(0,0,0,.38); }
+  .gap-card h3 { margin: 0 0 6px; font-size: 15px; line-height: 1.45; }
+  .gap-rationale { color: var(--muted); font-size: 13px; }
+  .evidence-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .evidence-chip { border: 1px solid var(--line); background: var(--surface-2); border-radius: 8px; padding: 4px 8px; font-size: 12px; color: var(--brand-ink); }
+  .badge { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .type-evidence { background: var(--brand-soft); color: var(--brand-ink); }
+  .type-knowledge { background: var(--accent-soft); color: var(--accent-ink); }
+  .type-method { background: var(--good-soft); color: var(--good-ink); }
+  .type-empirical { background: var(--warn-soft); color: var(--warn-ink); }
+  .type-theory { background: var(--violet-soft); color: var(--violet-ink); }
+  .type-population { background: var(--pink-soft); color: var(--pink-ink); }
+  .type-practical { background: var(--slate-soft); color: var(--slate-ink); }
+  .conf-high { background: var(--good-soft); color: var(--good-ink); }
+  .conf-medium { background: var(--warn-soft); color: var(--warn-ink); }
+  .conf-low { background: var(--slate-soft); color: var(--slate-ink); }
+  .status-included { background: var(--good-soft); color: var(--good-ink); }
+  .status-notincluded { background: var(--bad-soft); color: var(--bad-ink); }
+  .status-excluded { background: var(--slate-soft); color: var(--slate-ink); }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; color: var(--muted); font-size: 12px; margin: 10px 0 12px; }
+  .section-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 8px; }
+  .section-label h4 { margin: 0; font-size: 13px; }
+  .sticky-actions { position: sticky; bottom: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; padding: 12px 16px; background: rgba(18,18,18,.95); backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+  .sticky-actions .hint { color: var(--muted); font-size: 12px; }
+  .matrix { overflow-x: auto; padding: 0; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); font-size: 13px; vertical-align: top; }
+  th { color: var(--muted); font-weight: 700; background: var(--surface-2); }
+  .topic-list { display: flex; flex-direction: column; gap: 14px; }
+  .topic-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; box-shadow: var(--shadow); }
+  .topic-head { display: flex; gap: 12px; align-items: flex-start; }
+  .rank { width: 36px; height: 36px; border-radius: 10px; background: var(--brand-soft); color: var(--brand-ink); display: grid; place-items: center; font-weight: 800; flex: none; }
+  .topic-title { margin: 0 0 4px; font-size: 17px; line-height: 1.35; }
+  .topic-rq { color: var(--muted); margin: 0; }
+  .score-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+  .score { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px; text-align: center; }
+  .score strong { display: block; font-size: 18px; line-height: 1.2; }
+  .score span { color: var(--muted); font-size: 11px; }
+  .score.risk strong { color: var(--bad); }
+  .total-score { display: inline-flex; align-items: baseline; gap: 6px; background: var(--good-soft); color: var(--good-ink); border-radius: 999px; padding: 4px 12px; font-weight: 800; }
+  .topic-section { margin-top: 10px; }
+  .topic-section h4 { margin: 0 0 4px; font-size: 13px; color: var(--muted); }
+  .topic-section p, .topic-section ul { margin: 0; }
+  .topic-section ul { padding-left: 18px; }
+  .topic-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+  details { margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; background: var(--surface-2); }
+  summary { cursor: pointer; font-weight: 700; }
+  details ul { margin: 8px 0 0; padding-left: 18px; }
+  .report-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, .8fr); gap: 18px; align-items: start; }
+  .report-preview h2 { margin: 0 0 4px; font-size: 22px; }
+  .report-preview h3 { margin: 20px 0 8px; font-size: 16px; }
+  .report-preview h4 { margin: 14px 0 6px; font-size: 14px; }
+  .report-preview p { margin: 6px 0; }
+  .report-preview ul, .report-preview ol { margin: 6px 0; padding-left: 20px; }
+  .action-card { margin-bottom: 12px; }
+  .action-card h3 { margin: 0 0 6px; font-size: 15px; }
+  .action-card ul { margin: 4px 0 10px; padding-left: 18px; }
+  .segmented { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 10px; overflow: hidden; }
+  .segmented button { border: 0; background: var(--surface); color: var(--muted); padding: 8px 12px; font-weight: 700; }
+  .segmented button.active { background: var(--brand-soft); color: var(--brand-ink); }
+  .drawer { position: fixed; top: 0; right: 0; width: 440px; max-width: 94vw; height: 100vh; background: var(--surface); border-left: 1px solid var(--line); box-shadow: -12px 0 40px rgba(0,0,0,.6); transform: translateX(105%); transition: transform .22s; z-index: 60; display: flex; flex-direction: column; }
+  .drawer.open { transform: translateX(0); }
+  .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+  .drawer-head h2 { margin: 0; font-size: 16px; }
+  .drawer-body { padding: 16px; overflow: auto; flex: 1; }
+  .chat-messages { display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 90%; padding: 10px 12px; border-radius: 12px; font-size: 13px; white-space: pre-wrap; }
+  .msg.user { align-self: flex-end; background: var(--brand); color: var(--on-brand); }
+  .msg.assistant { align-self: flex-start; background: var(--surface-2); border: 1px solid var(--line); }
+  .msg .cite { display: inline-block; margin: 6px 4px 0 0; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 2px 7px; font-size: 11px; color: var(--brand-ink); }
+  .chat-suggestions { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 12px; border-top: 1px solid var(--line); }
+  .chat-input-row { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
+  .chat-input-row .input { flex: 1; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.78); display: grid; place-items: center; z-index: 80; padding: 20px; }
+  .modal { background: var(--surface); border-radius: 16px; width: min(640px, 100%); max-height: 88vh; overflow: auto; box-shadow: 0 24px 80px rgba(0,0,0,.6); padding: 22px; }
+  .modal h2 { margin: 0 0 8px; font-size: 20px; }
+  .modal p { color: var(--muted); }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 20px); background: var(--brand); color: var(--on-brand); padding: 10px 16px; border-radius: 10px; opacity: 0; pointer-events: none; transition: .2s; z-index: 100; max-width: 90vw; text-align: center; box-shadow: 0 0 24px rgba(212,175,55,.25); }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .empty { border: 1px dashed var(--line-strong); border-radius: 12px; padding: 28px; text-align: center; color: var(--muted); background: var(--surface-2); }
+  .empty strong { display: block; color: var(--ink); margin-bottom: 4px; }
+  .list-reset { list-style: none; padding: 0; margin: 0; }
+  .list-reset li { padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .list-reset li:last-child { border-bottom: 0; }
+  .muted { color: var(--muted); }
+  .tiny { font-size: 12px; }
+  .divider { height: 1px; background: var(--line); margin: 14px 0; }
+  .kbd { border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; font-size: 11px; background: var(--surface-2); }
+  @media (max-width: 960px) {
+    .upload-grid, .paper-grid, .report-grid { grid-template-columns: 1fr; }
+    .page-head { flex-direction: column; }
+    .topbar { flex-wrap: wrap; }
+    .topbar-project { order: 3; width: 100%; justify-content: flex-start; }
+    .project-chip { max-width: 90vw; }
+    .score-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media print {
+    :root { --bg: #fff; --surface: #fff; --surface-2: #f5f5f5; --ink: #111; --muted: #444; --line: #ccc; --line-strong: #999; }
+    .topbar, .stepper, .sticky-actions, .drawer, .toast, .no-print, .btn { display: none !important; }
+    body { background: #fff !important; color: #111 !important; background-image: none !important; }
+    main { max-width: none; padding: 0; }
+    .card, .report-preview { box-shadow: none !important; border-color: #ccc !important; background: #fff !important; }
+    .badge, .evidence-chip, .total-score, .rank, .score, .note { background: #fff !important; color: #111 !important; border: 1px solid #bbb !important; }
+    .badge { padding: 1px 6px; }
+    th { background: #f2f2f2 !important; color: #111 !important; }
+    td, th { border-color: #ccc !important; }
+    .score strong, .score span, .score.risk strong { color: #111 !important; }
+    code { color: #111 !important; }
+    .report-grid { display: block; }
+    .paper-card { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">G</div>
+    <div>
+      <strong>Gap2Topic</strong>
+      <small>交互原型 v0.6 · 演示数据</small>
+    </div>
+  </div>
+  <div class="topbar-project">
+    <button type="button" class="project-chip" data-action="goto" data-page="upload" title="回到项目/上传">📁 <span id="top-project-name">联邦学习开题分析</span></button>
+  </div>
+  <div class="topbar-actions">
+    <button type="button" class="btn ghost" data-action="toggle-mode" aria-label="切换快速或精修模式">⚡ <span id="top-mode-label">精修模式</span></button>
+    <button type="button" class="btn ghost" data-action="open-chat" aria-label="打开追问侧栏">💬 追问</button>
+    <button type="button" class="btn ghost" data-action="open-help" aria-label="打开帮助">? 帮助</button>
+    <button type="button" class="btn ghost" data-action="open-settings" aria-label="打开设置">⚙ 设置</button>
+  </div>
+</header>
+<nav class="stepper" id="stepper" aria-label="分析步骤"></nav>
+<main id="view"></main>
+<aside id="evidence-drawer" class="drawer" aria-label="证据抽屉"></aside>
+<aside id="chat-drawer" class="drawer" aria-label="追问侧栏"></aside>
+<div id="modal-root"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+const STORAGE_KEY = 'gap2topic-proto-v01';
+
+const GAP_TYPES = {
+  evidence:  { label: '证据缺口', cls: 'type-evidence' },
+  knowledge: { label: '知识缺口', cls: 'type-knowledge' },
+  method:    { label: '方法缺口', cls: 'type-method' },
+  empirical: { label: '实证缺口', cls: 'type-empirical' },
+  theory:    { label: '理论缺口', cls: 'type-theory' },
+  population:{ label: '人群缺口', cls: 'type-population' },
+  practical: { label: '实践缺口', cls: 'type-practical' }
+};
+
+const PAPERS = [
+  {
+    id: 'p1', title: 'FedAvg under Non-IID Data: A Survey', authors: 'Li, Zhang & Wang', year: 2023, venue: 'ACM Computing Surveys', doi: '10.1145/3570001', status: 'parsed',
+    rq: '非独立同分布（Non-IID）数据如何影响 FedAvg 的收敛性与公平性？',
+    method: '系统性文献综述 + 分类框架（客户端漂移、个性化、校正三类）',
+    data: '2019–2023 年 120 篇联邦学习论文',
+    findings: '客户端漂移是主要瓶颈；个性化与校正方法各有适用边界；公平性研究不足。',
+    limitations: '缺少统一评测基准；对极端标签倾斜（>90% 单类）覆盖不足。',
+    futureWork: '建立真实非 IID 基准；研究公平性—精度权衡；统一收敛分析框架。',
+    location: 'p.1–18, §2–§4'
+  },
+  {
+    id: 'p2', title: 'SCAFFOLD: Stochastic Controlled Averaging for Federated Learning', authors: 'Karimireddy et al.', year: 2020, venue: 'ICML 2020', doi: '10.48550/arXiv.1910.06378', status: 'parsed',
+    rq: '在客户端漂移存在时，如何校正本地更新方向以加速收敛？',
+    method: '控制变量（control variates）+ 方差缩减',
+    data: 'MNIST、CIFAR-10、EMNIST 的非 IID 划分',
+    findings: '相比 FedAvg，在高度非 IID 场景下显著降低通信轮数。',
+    limitations: '服务器需维护控制变量，通信与内存开销增加；极端标签倾斜未单独分析。',
+    futureWork: '降低控制变量开销；扩展到个性化与异步场景。',
+    location: 'p.3–12, §4–§5'
+  },
+  {
+    id: 'p3', title: 'Federated Optimization in Heterogeneous Networks (FedProx)', authors: 'Li et al.', year: 2020, venue: 'MLSys 2020', doi: '10.48550/arXiv.1812.06127', status: 'parsed',
+    rq: '系统异构与统计异构同时存在时，如何保证联邦优化的稳定性？',
+    method: '近端项（proximal term）限制本地更新偏离全局模型',
+    data: 'FEMNIST、Shakespeare 等真实联邦数据集',
+    findings: '在非 IID 与系统异构下比 FedAvg 更稳定。',
+    limitations: '近端系数需调参；标签倾斜超过 90% 时收敛上界仍随漂移增长。',
+    futureWork: '自适应近端系数；极端异构下的理论保证。',
+    location: 'p.4–10, §3–§4'
+  },
+  {
+    id: 'p4', title: 'MOON: Model-Contrastive Federated Learning', authors: 'Li et al.', year: 2021, venue: 'CVPR 2021', doi: '10.48550/arXiv.2103.16257', status: 'parsed',
+    rq: '如何利用模型对比学习提升个性化联邦学习的本地表征？',
+    method: '模型级对比学习 + 本地/全局表征对齐',
+    data: 'CIFAR-10、CIFAR-100、FEMNIST',
+    findings: '在多种非 IID 划分下提升个性化精度。',
+    limitations: '对比学习增加本地计算；未报告通信压缩下的表现。',
+    futureWork: '降低计算开销；与压缩/异步结合。',
+    location: 'p.2–8, §3–§4'
+  },
+  {
+    id: 'p5', title: 'FedNova: Tackling Objective Inconsistency in Heterogeneous Federated Optimization', authors: 'Wang et al.', year: 2020, venue: 'NeurIPS 2020', doi: '10.48550/arXiv.2007.07481', status: 'parsed',
+    rq: '本地更新步数不一致时，如何避免目标函数不一致导致的收敛偏差？',
+    method: '归一化平均（normalized averaging）',
+    data: 'FEMNIST、CIFAR-10 的非 IID 划分',
+    findings: '在客户端步数异构时保持稳定收敛。',
+    limitations: '需要知道本地步数；对极端标签倾斜的公平性未评估。',
+    futureWork: '与个性化方法结合；公平性评估。',
+    location: 'p.3–9, §3–§4'
+  },
+  {
+    id: 'p6', title: 'Personalized Federated Learning: A Survey', authors: 'Tan et al.', year: 2022, venue: 'ACM Computing Surveys', doi: '10.1145/3540002', status: 'parsed',
+    rq: '个性化联邦学习的方法谱系、适用边界与评估缺口是什么？',
+    method: '系统性综述 + 方法分类（数据/模型/目标个性化）',
+    data: '2017–2022 年 200+ 篇论文',
+    findings: '个性化方法普遍报告平均精度提升，但公平性指标很少同时报告。',
+    limitations: '缺少统一公平性评估；真实工业非 IID 覆盖不足。',
+    futureWork: '公平性—精度联合评估；真实场景基准。',
+    location: 'p.1–24, §3–§6'
+  },
+  {
+    id: 'p7', title: 'Federated Learning under Client Drift: A Theoretical Analysis', authors: 'Chen & Liu', year: 2023, venue: 'IEEE TPAMI', doi: '10.1109/TPAMI.2023.0007', status: 'parsed',
+    rq: '客户端漂移如何影响联邦优化的收敛上界？现有假设是否覆盖极端异构？',
+    method: '收敛性分析 + 漂移度量',
+    data: '理论推导 + 合成实验',
+    findings: '现有上界随漂移线性增长；极端单类分布超出常规假设。',
+    limitations: '假设客户端梯度有界；未给出极端倾斜下的紧界。',
+    futureWork: '更紧的界；极端倾斜下的自适应算法。',
+    location: 'p.5–14, §3–§5'
+  },
+  {
+    id: 'p8', title: 'FedDyn: Dynamic Regularization for Federated Learning', authors: 'Acar et al.', year: 2021, venue: 'ICLR 2021', doi: '10.48550/arXiv.2111.04263', status: 'parsed',
+    rq: '如何用动态正则化同时处理统计异构与系统异构？',
+    method: '动态正则项 + 全局/本地梯度对齐',
+    data: 'CIFAR-10、FEMNIST、Speech 等',
+    findings: '在多种异构设置下提升收敛与精度。',
+    limitations: '正则项引入额外状态；极端标签倾斜未单独评估。',
+    futureWork: '与个性化/压缩结合；极端异构理论。',
+    location: 'p.2–9, §3–§4'
+  },
+  {
+    id: 'p9', title: 'Communication-Efficient Federated Learning with Compression', authors: 'Zhang et al.', year: 2022, venue: 'IEEE JSAC', doi: '10.1109/JSAC.2022.0009', status: 'parsed',
+    rq: '通信压缩如何影响联邦学习的收敛与个性化能力？',
+    method: '梯度压缩 + 误差反馈',
+    data: 'CIFAR-10、ImageNet 子集',
+    findings: '压缩显著降低通信量，但与个性化方法的交互效应尚未系统测量。',
+    limitations: '未覆盖个性化方法；极端非 IID 评估不足。',
+    futureWork: '压缩与个性化联合优化；真实网络评估。',
+    location: 'p.5–13, §3–§5'
+  },
+  {
+    id: 'p10', title: 'Fairness in Federated Learning: A Survey', authors: 'Wang & Zhao', year: 2023, venue: 'ACM Computing Surveys', doi: '10.1145/3580010', status: 'parsed',
+    rq: '联邦学习中的公平性定义、度量与算法现状如何？',
+    method: '系统性综述 + 公平性分类',
+    data: '2018–2023 年 150 篇论文',
+    findings: '公平性研究多关注单次聚合，缺少与个性化方法的联合评估；跨机构合规与激励设计不足。',
+    limitations: '偏重算法公平性；真实部署与合规框架覆盖不足。',
+    futureWork: '公平性—个性化联合评估；跨机构治理框架。',
+    location: 'p.1–20, §2–§5'
+  },
+  {
+    id: 'p11', title: 'Federated Learning with Heterogeneous Model Architectures', authors: 'Liu et al.', year: 2024, venue: 'NeurIPS 2024', doi: '10.48550/arXiv.2401.00011', status: 'parsed',
+    rq: '客户端模型架构异构时，如何定义与实现有效的联邦聚合？',
+    method: '异构模型聚合 + 知识蒸馏',
+    data: 'CIFAR-10/100、ImageNet 子集',
+    findings: '异构架构聚合可行，但缺少统一收敛边界。',
+    limitations: '理论分析有限；聚合开销较大。',
+    futureWork: '统一理论边界；高效聚合。',
+    location: 'p.4–11, §3–§5'
+  },
+  {
+    id: 'p12', title: 'Benchmarking Federated Learning under Real-world Non-IID', authors: 'Garcia et al.', year: 2024, venue: 'MLSys 2024', doi: '10.48550/arXiv.2402.00012', status: 'parsed',
+    rq: '现有联邦学习基准在多大程度上反映真实非 IID？',
+    method: '真实数据基准 + 多方法对比',
+    data: '医疗、金融、移动设备三类真实非 IID 数据',
+    findings: '现有基准多使用人工 Dirichlet 划分，缺少时间漂移与设备异构。',
+    limitations: '真实数据覆盖有限；隐私限制导致数据不可公开。',
+    futureWork: '可复现的真实非 IID 基准；时间漂移评估。',
+    location: 'p.2–10, §2–§4'
+  }
+];
+
+const RETRY_PAPER = {
+  id: 'p13', title: 'Legacy FedAvg Experiments (scanned) — 重试后解析', authors: 'Unknown', year: 2019, venue: 'Technical Report', doi: '—', status: 'parsed',
+  rq: '早期 FedAvg 在扫描版实验记录中的非 IID 表现如何？',
+  method: '实验记录复现 + OCR 后结构化抽取',
+  data: '扫描版实验日志（已重试解析）',
+  findings: '早期实验主要覆盖轻度非 IID；极端标签倾斜缺失。',
+  limitations: '扫描件质量有限；元数据不完整。',
+  futureWork: '补齐元数据；与新版基准对照。',
+  location: 'p.1–6（OCR 后）'
+};
+
+const GAPS = [
+  {
+    id: 'g1', type: 'evidence', confidence: 'high',
+    statement: '个性化联邦学习的「公平性—精度」权衡缺乏统一证据。',
+    rationale: '个性化方法普遍报告平均精度提升，但很少同时报告最差客户端精度；现有公平性综述也指出缺少与个性化方法的联合评估。',
+    evidence: [
+      { paperId: 'p6', location: 'p.3, §3.2', quote: '个性化方法普遍报告精度提升，但公平性指标（最差客户端精度）很少被同时报告。' },
+      { paperId: 'p10', location: 'p.5, §4.1', quote: '现有公平性研究多关注单次聚合，缺少与个性化方法的联合评估。' }
+    ]
+  },
+  {
+    id: 'g2', type: 'method', confidence: 'high',
+    statement: '极端标签倾斜（>90% 单类）下，客户端漂移校正缺少收敛保证。',
+    rationale: 'FedProx 等方法的收敛上界仍随客户端漂移增长；现有理论假设未覆盖极端单类分布。',
+    evidence: [
+      { paperId: 'p3', location: 'p.4, §3.3', quote: 'FedProx 的近端项在标签倾斜超过 90% 时，收敛上界仍随客户端漂移线性增长。' },
+      { paperId: 'p7', location: 'p.6, §4.2', quote: '现有理论假设客户端梯度有界，未覆盖极端单类分布。' }
+    ]
+  },
+  {
+    id: 'g3', type: 'population', confidence: 'medium',
+    statement: '真实工业非 IID 数据（时间漂移、设备异构）上的评估不足。',
+    rationale: '多数基准使用人工 Dirichlet 划分，缺少时间漂移与设备异构；工业场景往往同时包含两者。',
+    evidence: [
+      { paperId: 'p12', location: 'p.2, §2.1', quote: '现有 benchmark 多使用人工划分的 Dirichlet 非 IID，缺少时间漂移与设备异构的真实数据。' },
+      { paperId: 'p1', location: 'p.8, §5.1', quote: '工业场景的非 IID 往往同时包含时间漂移和参与方异构，现有评估覆盖不足。' }
+    ]
+  },
+  {
+    id: 'g4', type: 'empirical', confidence: 'medium',
+    statement: '通信压缩与个性化方法的交互效应缺少系统性实验。',
+    rationale: '压缩研究多关注通用联邦优化；个性化研究很少报告压缩下的表现。',
+    evidence: [
+      { paperId: 'p9', location: 'p.5, §3.2', quote: '压缩率与个性化方法的交互效应尚未被系统测量。' },
+      { paperId: 'p4', location: 'p.7, §4.3', quote: 'MOON 未报告在通信压缩下的性能。' }
+    ]
+  },
+  {
+    id: 'g5', type: 'theory', confidence: 'high',
+    statement: '异构模型架构下的联邦聚合理论边界不清晰。',
+    rationale: '现有收敛分析多假设同构模型；异构架构聚合缺少统一边界。',
+    evidence: [
+      { paperId: 'p11', location: 'p.4, §3.1', quote: '异构模型架构下的聚合缺少统一的收敛边界。' }
+    ]
+  },
+  {
+    id: 'g6', type: 'practical', confidence: 'low',
+    statement: '跨机构联邦学习的合规与激励设计缺少可操作框架。',
+    rationale: '公平性综述指出治理框架不足；数据不出域与激励设计之间的张力尚未解决。',
+    evidence: [
+      { paperId: 'p10', location: 'p.9, §5.2', quote: '跨机构联邦学习的合规与激励机制缺少可操作框架。' },
+      { paperId: 'p1', location: 'p.11, §6.1', quote: '数据不出域与激励设计之间的张力尚未解决。' }
+    ]
+  }
+];
+
+const TOPICS = [
+  {
+    id: 't1',
+    title: '极端标签倾斜下的客户端漂移校正：收敛保证与自适应正则',
+    rq: '当单个客户端标签倾斜超过 90% 时，如何设计带收敛保证的自适应正则化方法？',
+    gapIds: ['g2'],
+    novelty: '把「极端标签倾斜」从实验现象提升为可分析条件，给出自适应正则的收敛界。',
+    feasibility: '可在 FEMNIST/CIFAR-10 Dirichlet 划分上复现；需要 1–2 块 GPU；方法改动集中在客户端更新。',
+    dataMethod: '数据：FEMNIST、CIFAR-10 非 IID 划分；方法：自适应近端项 + 控制变量；对照 FedProx/SCAFFOLD。',
+    risks: ['理论假设可能过强', '极端倾斜下公平性未必改善', '计算开销增加'],
+    challenges: ['你如何定义「极端标签倾斜」？阈值依据是什么？', '收敛保证依赖哪些假设？在真实数据上成立吗？', '与 SCAFFOLD/FedProx 的本质差异是什么？', '如果公平性没有提升，这个选题还成立吗？'],
+    scores: { novelty: 4, feasibility: 4, value: 5, risk: 2 },
+    rationale: '直接回应 g2；创新点明确、实验可落地；风险可控。',
+    actions: {
+      reading: ['p2', 'p3', 'p7'],
+      methods: ['自适应近端项', '控制变量', '收敛性分析'],
+      data: ['FEMNIST', 'CIFAR-10 Dirichlet 划分'],
+      searchTerms: ['client drift extreme label skew', 'adaptive proximal federated learning']
+    }
+  },
+  {
+    id: 't2',
+    title: '真实时间漂移场景下的个性化联邦学习评估基准',
+    rq: '如何构建包含时间漂移与设备异构的真实非 IID 基准，公平比较个性化联邦学习方法？',
+    gapIds: ['g3', 'g1'],
+    novelty: '把时间漂移纳入联邦学习基准，并同时报告平均精度与最差客户端精度。',
+    feasibility: '可基于公开医疗/移动设备数据构建；需要数据清洗与较长实验周期。',
+    dataMethod: '数据：公开医疗、移动设备日志；方法：时间切片 + 设备分层；评估：精度、公平性、通信成本。',
+    risks: ['真实数据获取受限', '时间漂移模拟可能失真', '实验周期较长'],
+    challenges: ['基准的覆盖范围如何界定？', '时间漂移如何模拟才可信？', '与现有 benchmark 的差异是否足够大？', '评估指标是否对各类方法公平？'],
+    scores: { novelty: 3, feasibility: 5, value: 4, risk: 2 },
+    rationale: '回应 g3 与 g1；可行性高，能直接改善领域评估；创新性中等。',
+    actions: {
+      reading: ['p12', 'p1', 'p6'],
+      methods: ['时间切片评估', '公平性指标', '基准构建'],
+      data: ['公开医疗联邦数据', '移动设备日志'],
+      searchTerms: ['real-world non-IID federated benchmark', 'temporal drift federated learning']
+    }
+  },
+  {
+    id: 't3',
+    title: '通信压缩与个性化联邦学习的联合优化',
+    rq: '在有限通信预算下，如何联合设计压缩策略与个性化方法，避免精度与公平性同时下降？',
+    gapIds: ['g4'],
+    novelty: '把压缩率作为个性化方法的设计变量，而非事后附加。',
+    feasibility: '可在 CIFAR-10/100 上复现；需要压缩算子与个性化方法组合实验。',
+    dataMethod: '数据：CIFAR-10/100；方法：梯度压缩 + 误差反馈 + 个性化正则；对照 MOON/FedRep。',
+    risks: ['组合空间大', '压缩与个性化可能相互抵消', '理论分析困难'],
+    challenges: ['压缩率如何影响个性化表征？', '是否存在联合最优的压缩—个性化配置？', '与单独优化相比收益多大？'],
+    scores: { novelty: 3, feasibility: 3, value: 3, risk: 3 },
+    rationale: '回应 g4；工程价值明确，但创新性与可行性均中等。',
+    actions: {
+      reading: ['p9', 'p4', 'p8'],
+      methods: ['梯度压缩', '误差反馈', '个性化正则'],
+      data: ['CIFAR-10', 'CIFAR-100'],
+      searchTerms: ['compression personalized federated learning', 'communication-efficient personalization']
+    }
+  },
+  {
+    id: 't4',
+    title: '异构模型架构下的联邦聚合：理论边界与可验证算法',
+    rq: '当客户端模型架构不同时，联邦聚合的收敛边界是什么？能否设计可验证的聚合算法？',
+    gapIds: ['g5'],
+    novelty: '为异构架构聚合建立统一收敛边界，并给出可验证的算法条件。',
+    feasibility: '理论门槛高；需要较强的优化/学习理论背景；实验可借助知识蒸馏。',
+    dataMethod: '数据：CIFAR-10/100、ImageNet 子集；方法：异构聚合 + 知识蒸馏；理论：收敛性分析。',
+    risks: ['理论难度高', '假设可能过强', '实验验证周期长'],
+    challenges: ['统一边界需要哪些最小假设？', '与同构聚合的差距有多大？', '算法在真实异构设备上可验证吗？'],
+    scores: { novelty: 5, feasibility: 2, value: 4, risk: 4 },
+    rationale: '回应 g5；创新性最高，但可行性最低、风险最高。',
+    actions: {
+      reading: ['p11', 'p7', 'p5'],
+      methods: ['异构聚合', '知识蒸馏', '收敛性分析'],
+      data: ['CIFAR-10/100', 'ImageNet 子集'],
+      searchTerms: ['heterogeneous model federated aggregation', 'convergence heterogeneous architectures']
+    }
+  }
+];
+
+function deepCopy(v) { return JSON.parse(JSON.stringify(v)); }
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function fmtBytes(n) {
+  if (!n && n !== 0) return '—';
+  if (n < 1024) return n + ' B';
+  if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+  return (n / 1024 / 1024).toFixed(2) + ' MB';
+}
+function confidenceLabel(c) { return c === 'high' ? '高置信' : c === 'medium' ? '中置信' : '低置信'; }
+function confidenceClass(c) { return c === 'high' ? 'conf-high' : c === 'medium' ? 'conf-medium' : 'conf-low'; }
+function paperTitle(id) {
+  const p = state.papers.find(x => x.id === id);
+  if (p) return p.title;
+  const demo = PAPERS.find(x => x.id === id);
+  return demo ? demo.title + '（演示文献）' : '（该文献未纳入）';
+}
+function totalScore(t) {
+  const s = t.scores;
+  return +(s.novelty * 0.3 + s.feasibility * 0.25 + s.value * 0.3 + (6 - s.risk) * 0.15).toFixed(2);
+}
+function rankedTopics() {
+  return state.topics.slice().sort((a, b) => totalScore(b) - totalScore(a));
+}
+function buildPapersFromFiles(files) {
+  return files.map((f, i) => {
+    const template = PAPERS[i % PAPERS.length];
+    const p = deepCopy(template);
+    p.id = 'p' + (i + 1);
+    p.title = `#${String(i + 1).padStart(2, '0')} ${template.title}`;
+    p.fileName = f.name;
+    p.status = 'parsed';
+    return p;
+  });
+}
+function greetingMessage() {
+  return { role: 'assistant', text: '我是演示助手。完成分析后，可以问我 gap 证据、选题比较或风险。', cites: [] };
+}
+
+function defaultState() {
+  return {
+    page: 'upload',
+    projectName: '联邦学习开题分析',
+    researchDirection: '联邦学习 / 非独立同分布数据',
+    mode: 'refine',
+    files: [],
+    analysis: 'idle',
+    progress: 0,
+    stage: '等待开始',
+    papers: [],
+    filteredFiles: [],
+    schema: 2,
+    removedCount: 0,
+    selectedGapIds: [],
+    topics: [],
+    topicsGenerated: false,
+    filterType: 'all',
+    filterConfidence: 'all',
+    sortDesc: true,
+    reportVariant: 'advisor',
+    chatMessages: [greetingMessage()],
+    expandedPapers: [],
+    evidence: null,
+    chatOpen: false,
+    modal: null,
+    regeneratingId: null,
+    highlightedPaper: null,
+    lastRemoved: null
+  };
+}
+let state = defaultState();
+let analysisTimer = null;
+
+function save() {
+  const data = {
+    page: state.page, projectName: state.projectName, researchDirection: state.researchDirection,
+    mode: state.mode, files: state.files, analysis: state.analysis, progress: state.progress, stage: state.stage,
+    papers: state.papers, filteredFiles: state.filteredFiles, schema: 2, removedCount: state.removedCount,
+    selectedGapIds: state.selectedGapIds, topics: state.topics, topicsGenerated: state.topicsGenerated,
+    filterType: state.filterType, filterConfidence: state.filterConfidence, sortDesc: state.sortDesc,
+    reportVariant: state.reportVariant, chatMessages: state.chatMessages, expandedPapers: state.expandedPapers
+  };
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) { /* ignore */ }
+}
+
+function loadState() {
+  let raw = null;
+  try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) { raw = null; }
+  if (!raw) return;
+  try {
+    const saved = JSON.parse(raw);
+    Object.assign(state, saved);
+    state.evidence = null; state.chatOpen = false; state.modal = null;
+    state.regeneratingId = null; state.highlightedPaper = null; state.lastRemoved = null;
+    if (state.analysis === 'running') {
+      state.analysis = 'idle'; state.progress = 0; state.stage = '等待开始'; state.page = 'upload';
+    }
+    if (!Array.isArray(state.files)) state.files = [];
+    if (!Array.isArray(state.filteredFiles)) state.filteredFiles = [];
+    if (state.failedFile) {
+      if (!state.filteredFiles.some(f => f.name === state.failedFile)) {
+        state.filteredFiles.push({ id: 'legacy_failed', name: state.failedFile, size: 0, reason: '扫描版 PDF（需 OCR；原型不解析）' });
+      }
+      state.failedFile = null;
+    }
+    if (saved.schema !== 2) {
+      state.schema = 2;
+      if (state.analysis === 'done' && state.files.length) state.papers = buildPapersFromFiles(state.files);
+    }
+    if (state.analysis === 'done' && (!Array.isArray(state.papers) || state.papers.length === 0) && state.files.length) {
+      state.papers = buildPapersFromFiles(state.files);
+    }
+    if (state.analysis === 'done' && (!Array.isArray(state.papers) || state.papers.length === 0)) {
+      state.analysis = 'idle'; state.page = 'upload';
+    }
+    if ((state.page === 'papers' || state.page === 'gaps') && state.analysis !== 'done') state.page = 'upload';
+    if ((state.page === 'topics' || state.page === 'report') && (!state.topicsGenerated || !Array.isArray(state.topics) || state.topics.length === 0)) {
+      state.page = state.analysis === 'done' ? 'gaps' : 'upload';
+    }
+    if (!Array.isArray(state.chatMessages) || state.chatMessages.length === 0) state.chatMessages = [greetingMessage()];
+    if (!Array.isArray(state.selectedGapIds)) state.selectedGapIds = [];
+    if (!Array.isArray(state.expandedPapers)) state.expandedPapers = [];
+  } catch (e) { /* ignore corrupt storage */ }
+}
+
+const toastTimer = { id: null };
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer.id);
+  toastTimer.id = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+const STEPS = [
+  { page: 'upload', label: '项目/上传' },
+  { page: 'papers', label: '论文卡片' },
+  { page: 'gaps', label: 'Gap 看板' },
+  { page: 'topics', label: '选题与评估' },
+  { page: 'report', label: '行动建议/导出' }
+];
+
+function canNavigate(page) {
+  if (page === 'upload') return true;
+  if (page === 'papers' || page === 'gaps') return state.analysis === 'done';
+  if (page === 'topics' || page === 'report') return state.analysis === 'done' && state.topicsGenerated && state.topics.length > 0;
+  return false;
+}
+
+function go(page) {
+  if (!canNavigate(page)) {
+    toast(state.analysis !== 'done' ? '请先完成文件分析' : '请先在 Gap 看板生成选题');
+    return;
+  }
+  state.page = page;
+  state.evidence = null;
+  state.chatOpen = false;
+  state.modal = null;
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function render() {
+  document.getElementById('top-project-name').textContent = state.projectName || '未命名项目';
+  document.getElementById('top-mode-label').textContent = state.mode === 'fast' ? '快速模式' : '精修模式';
+  renderStepper();
+  const view = document.getElementById('view');
+  if (state.page === 'papers') view.innerHTML = renderPapers();
+  else if (state.page === 'gaps') view.innerHTML = renderGaps();
+  else if (state.page === 'topics') view.innerHTML = renderTopics();
+  else if (state.page === 'report') view.innerHTML = renderReport();
+  else view.innerHTML = renderUpload();
+  renderEvidence();
+  renderChat();
+  renderModal();
+  save();
+}
+
+function renderStepper() {
+  const activeIndex = STEPS.findIndex(s => s.page === state.page);
+  document.getElementById('stepper').innerHTML = STEPS.map((s, i) => {
+    const active = s.page === state.page;
+    const done = i < activeIndex && canNavigate(s.page);
+    const locked = !canNavigate(s.page);
+    return `<button type="button" class="step ${active ? 'active' : ''} ${done ? 'done' : ''} ${locked ? 'locked' : ''}" data-action="goto" data-page="${s.page}" ${locked ? 'aria-disabled="true" title="请先完成前置步骤"' : ''}><span class="num">${done ? '✓' : i + 1}</span>${s.label}</button>`;
+  }).join('');
+}
+
+/* ---------- Upload ---------- */
+function renderUpload() {
+  const running = state.analysis === 'running';
+  const done = state.analysis === 'done';
+  const files = state.files;
+  const fileRows = files.map(f => `
+    <div class="file-row">
+      <span aria-hidden="true">📄</span>
+      <span class="name" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</span>
+      <span class="badge status-included">已纳入</span>
+      <span class="badge conf-low">PDF</span>
+      <span class="meta">${fmtBytes(f.size)}</span>
+      <button type="button" class="btn ghost small" data-action="remove-file" data-fid="${escapeHtml(f.id)}" aria-label="移除 ${escapeHtml(f.name)}">移除</button>
+    </div>`).join('');
+  const filteredRows = state.filteredFiles.map(f => `
+    <div class="file-row failed">
+      <span aria-hidden="true">⚠️</span>
+      <span class="name" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</span>
+      <span class="badge status-notincluded">未纳入</span>
+      <span class="meta">原因：${escapeHtml(f.reason)}</span>
+      <button type="button" class="btn ghost small" data-action="remove-filtered" data-id="${escapeHtml(f.id)}" aria-label="移除未纳入记录 ${escapeHtml(f.name)}">移除</button>
+    </div>`).join('');
+  const filteredBlock = state.filteredFiles.length ? `
+    <div style="margin-top:14px">
+      <h4 style="margin:0 0 6px">未纳入·过滤清单（${state.filteredFiles.length}）</h4>
+      <p class="tiny muted" style="margin:0 0 8px">以下文件不进入分析；每项标注原因。仅支持 PDF；扫描版检测需 OCR，原型仅在演示数据中展示。</p>
+      <div class="file-list">${filteredRows}</div>
+    </div>` : '';
+  const progress = running ? `
+    <div class="progress-panel card" aria-live="polite">
+      <div style="display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-bottom:8px">
+        <strong>正在分析（演示）</strong>
+        <span class="muted tiny">${escapeHtml(state.stage)}</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" style="width:${state.progress}%"></div></div>
+      <div class="progress-meta"><span>${state.progress}%</span><span>预计 2–4 秒（原型模拟）</span></div>
+      <p class="tiny muted" style="margin:10px 0 0">将生成 ${state.files.length} 张论文卡片（演示模板）；不解析所选正文。真实产品会在后台解析 20–100 篇 PDF。</p>
+    </div>` : '';
+  const success = done ? `
+    <div class="card" style="margin-top:16px;border-color:rgba(123,201,154,.35);background:var(--good-soft)">
+      <strong>分析完成</strong>
+      <p class="tiny" style="margin:4px 0 12px;color:var(--good-ink)">已生成 ${state.papers.length} 张论文卡片（演示模板）${state.filteredFiles.length ? `；${state.filteredFiles.length} 个文件未纳入（原因见文件区）` : ''}；6 条 gap、4 个候选选题（演示数据）。</p>
+      <div class="actions">
+        <button type="button" class="btn primary" data-action="goto" data-page="papers">查看论文卡片</button>
+        <button type="button" class="btn" data-action="goto" data-page="gaps">查看 Gap 看板</button>
+        <button type="button" class="btn" data-action="start-analysis">重新分析</button>
+      </div>
+    </div>` : '';
+  return `
+    <section>
+      <div class="page-head">
+        <div>
+          <h1>开始一次选题分析</h1>
+          <p>选择一批文献，工作台会把它们整理成可核对的 gap 清单、候选选题与评估报告。每个已选 PDF 生成一张演示论文卡片；不解析正文；未纳入文件会列出原因。</p>
+        </div>
+        <div class="segmented" role="group" aria-label="分析模式">
+          <button type="button" data-action="set-mode" data-mode="refine" class="${state.mode === 'refine' ? 'active' : ''}">精修模式</button>
+          <button type="button" data-action="set-mode" data-mode="fast" class="${state.mode === 'fast' ? 'active' : ''}">快速模式</button>
+        </div>
+      </div>
+      <div class="upload-grid">
+        <div class="card">
+          <div class="field">
+            <label for="project-name">项目名称</label>
+            <input id="project-name" class="input" value="${escapeHtml(state.projectName)}" placeholder="例如：联邦学习开题分析" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="research-direction">研究方向 / 关键词 <span class="muted tiny">（可选）</span></label>
+            <input id="research-direction" class="input" value="${escapeHtml(state.researchDirection)}" placeholder="例如：联邦学习 / 非独立同分布数据" autocomplete="off">
+            <div class="hint">用于缩小 gap 与选题范围；原型只用演示数据。</div>
+          </div>
+          <div class="dropzone" data-dropzone>
+            <div class="dz-icon" aria-hidden="true">⬆️</div>
+            <h3>选择或拖入 PDF 文件</h3>
+            <p>支持多选；建议 20–100 篇。仅支持 PDF；非 PDF、空文件、重复文件、超过 100 篇会被标记为未纳入并标注原因。扫描版检测需 OCR，仅在演示数据中展示。</p>
+            <button type="button" class="btn primary" data-action="select-files">选择 PDF 文件</button>
+            <button type="button" class="btn" data-action="demo-files">载入演示文件</button>
+          </div>
+          <input id="file-input" type="file" multiple accept=".pdf,application/pdf" style="display:none">
+          <div class="legend">
+            <span><span class="badge status-included">已纳入</span> 会生成论文卡片</span>
+            <span><span class="badge status-notincluded">未纳入</span> 不进入分析，右侧为原因</span>
+            <span><span class="badge status-excluded">已排除</span> 曾纳入后被移除，可撤销</span>
+          </div>
+          <div class="section-label"><h4>已纳入分析（${files.length}）</h4></div>
+          <div class="file-list" id="file-list">
+            ${files.length ? fileRows : `<div class="empty"><strong>${state.filteredFiles.length ? '没有可分析的 PDF' : '还没有选择文件'}</strong>${state.filteredFiles.length ? '请查看下方未纳入清单的原因。' : '选择自己的 PDF，或先载入演示文件体验流程。'}</div>`}
+          </div>
+          ${filteredBlock}
+          <div class="divider"></div>
+          <div class="actions" style="justify-content:space-between">
+            <span class="muted tiny">${files.length ? `已纳入 ${files.length} 个 PDF · 合计 ${fmtBytes(files.reduce((s, f) => s + (f.size || 0), 0))}` : '已纳入 0 个 PDF'}${state.filteredFiles.length ? ` · 未纳入 ${state.filteredFiles.length} 个` : ''}</span>
+            <button type="button" class="btn primary" data-action="start-analysis" ${running || !files.length ? 'disabled' : ''}>${running ? '分析中…' : done ? '重新分析' : '开始分析'}</button>
+          </div>
+          ${progress}
+          ${success}
+        </div>
+        <aside class="card">
+          <h3 style="margin:0 0 8px">本次分析会产出</h3>
+          <ul style="padding-left:18px;margin:0 0 14px">
+            <li>每个已选 PDF 生成一张论文卡片（演示模板）</li>
+            <li>6 条 gap，按 7 类分型，附原文证据</li>
+            <li>4 个候选选题，含研究问题、创新点、可行性、风险</li>
+            <li>四维评估与排序</li>
+            <li>行动建议与可导出报告</li>
+          </ul>
+          <div class="note">原型使用演示模板，不解析所选文件；每个已选 PDF 生成一张卡片；未纳入文件列出原因。所有按钮均可点击，建议按试用脚本体验。</div>
+          <div class="divider"></div>
+          <h4 style="margin:0 0 6px">试用提示</h4>
+          <p class="tiny muted" style="margin:0">先选择文件（或用演示文件），点「开始分析」；完成后按步骤条走完 Gap → 选题 → 报告。</p>
+        </aside>
+      </div>
+    </section>`;
+}
+
+/* ---------- Papers ---------- */
+function expanded(id) { return state.expandedPapers.includes(id); }
+
+function renderPaperCard(p) {
+  const open = expanded(p.id);
+  const fields = [
+    ['研究问题', p.rq], ['方法', p.method], ['数据/样本', p.data],
+    ['主要结论', p.findings], ['局限', p.limitations], ['未来工作', p.futureWork]
+  ];
+  const visible = open ? fields : [fields[0], fields[1], fields[4]];
+  return `<article class="paper-card ${state.highlightedPaper === p.id ? 'highlight' : ''}" id="paper-${p.id}">
+    <div class="actions" style="margin-bottom:6px"><span class="badge status-included">已纳入</span></div>
+    <h3>${escapeHtml(p.title)}</h3>
+    <div class="paper-meta">${escapeHtml(p.authors)} · ${p.year} · ${escapeHtml(p.venue)} · DOI: ${escapeHtml(p.doi)} · 来源文件：${escapeHtml(p.fileName || '—')} · 证据位置：${escapeHtml(p.location)}</div>
+    <dl class="paper-fields">
+      ${visible.map(([k, v]) => `<div class="field-line"><dt>${k}</dt><dd>${escapeHtml(v)}</dd></div>`).join('')}
+    </dl>
+    <div class="paper-actions">
+      <button type="button" class="btn ghost small" data-action="toggle-paper" data-id="${p.id}">${open ? '收起字段' : '展开全部字段'}</button>
+      <button type="button" class="btn ghost small" data-action="edit-paper" data-id="${p.id}">编辑</button>
+      <button type="button" class="btn ghost small" data-action="remove-paper" data-id="${p.id}">移除</button>
+    </div>
+  </article>`;
+}
+
+function renderPapers() {
+  const included = state.papers.length;
+  const filtered = state.filteredFiles.length;
+  const removed = state.removedCount || 0;
+  const cards = state.papers.map(renderPaperCard).join('');
+  const filteredCard = filtered ? `
+    <div class="card" style="border-color:rgba(224,122,122,.4);background:var(--bad-soft);margin-bottom:14px">
+      <h3 style="margin:0 0 6px">未纳入·过滤清单（${filtered}）</h3>
+      <p class="tiny muted" style="margin:0 0 8px">以下文件不进入分析；每项标注原因。仅支持 PDF；扫描版检测需 OCR，原型仅在演示数据中展示。</p>
+      <ul class="list-reset">
+        ${state.filteredFiles.map(f => `<li><span class="badge status-notincluded">未纳入</span> <strong>${escapeHtml(f.name)}</strong> <span class="muted tiny">原因：${escapeHtml(f.reason)}</span>${/扫描/.test(f.reason) ? ` <button type="button" class="btn small" data-action="retry-filtered" data-id="${escapeHtml(f.id)}">重试（模拟）</button>` : ''}</li>`).join('')}
+      </ul>
+    </div>` : '';
+  const banner = state.lastRemoved ? `<div class="banner"><span><span class="badge status-excluded">已排除</span> 已移除「${escapeHtml(state.lastRemoved.paper.title)}」；覆盖清单已更新。</span><button type="button" class="btn small" data-action="undo-remove">撤销</button></div>` : '';
+  return `
+    <section>
+      <div class="page-head">
+        <div>
+          <h1>论文卡片</h1>
+          <p>所有已选 PDF 均生成演示卡片；未纳入的文件单独列出原因。每条结论都标注了来源文件与证据位置。</p>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn" data-action="coverage">覆盖清单</button>
+          <button type="button" class="btn primary" data-action="goto" data-page="gaps">下一步：Gap 看板</button>
+        </div>
+      </div>
+      <div class="stat-row">
+        <div class="stat"><strong>${included}</strong><span>已纳入文献</span></div>
+        <div class="stat"><strong>${filtered}</strong><span>未纳入</span></div>
+        <div class="stat"><strong>${removed}</strong><span>已排除</span></div>
+        <div class="stat"><strong>演示模板</strong><span>数据来源</span></div>
+      </div>
+      <div class="legend">
+        <span><span class="badge status-included">已纳入</span> 会生成论文卡片</span>
+        <span><span class="badge status-notincluded">未纳入</span> 不进入分析，右侧为原因</span>
+        <span><span class="badge status-excluded">已排除</span> 曾纳入后被移除，可撤销</span>
+      </div>
+      ${banner}
+      ${filteredCard}
+      ${cards ? `<div class="paper-grid">${cards}</div>` : '<div class="empty"><strong>暂无论文卡片</strong>请先回到项目/上传完成分析。</div>'}
+      <div class="sticky-actions">
+        <span class="hint">提示：移除文献不会自动重算 gap；原型中可直接进入 Gap 看板查看演示结果。</span>
+        <button type="button" class="btn primary" data-action="goto" data-page="gaps">下一步：Gap 看板</button>
+      </div>
+    </section>`;
+}
+
+/* ---------- Gaps ---------- */
+function filteredGaps() {
+  let list = GAPS.slice();
+  if (state.filterType !== 'all') list = list.filter(g => g.type === state.filterType);
+  if (state.filterConfidence !== 'all') list = list.filter(g => g.confidence === state.filterConfidence);
+  const rank = { high: 0, medium: 1, low: 2 };
+  list.sort((a, b) => state.sortDesc ? rank[a.confidence] - rank[b.confidence] : rank[b.confidence] - rank[a.confidence]);
+  return list;
+}
+
+function renderGapCard(g) {
+  const selected = state.selectedGapIds.includes(g.id);
+  return `<article class="gap-card ${selected ? 'selected' : ''}" id="gap-${g.id}">
+    <div>
+      <input type="checkbox" data-action="toggle-gap" data-id="${g.id}" ${selected ? 'checked' : ''} aria-label="选择 gap：${escapeHtml(g.statement)}">
+    </div>
+    <div>
+      <div class="actions" style="margin-bottom:6px">
+        <span class="badge ${GAP_TYPES[g.type].cls}">${GAP_TYPES[g.type].label}</span>
+        <span class="badge ${confidenceClass(g.confidence)}">${confidenceLabel(g.confidence)}</span>
+        <span class="badge conf-low">${g.evidence.length} 条证据</span>
+      </div>
+      <h3>${escapeHtml(g.statement)}</h3>
+      <div class="gap-rationale">${escapeHtml(g.rationale)}</div>
+      <div class="evidence-chips">
+        ${g.evidence.map((ev, i) => `<button type="button" class="evidence-chip" data-action="open-evidence" data-gap="${g.id}" data-index="${i}">📎 ${escapeHtml(paperTitle(ev.paperId))} · ${escapeHtml(ev.location)}</button>`).join('')}
+      </div>
+    </div>
+  </article>`;
+}
+
+function renderGaps() {
+  const list = filteredGaps();
+  const selected = state.selectedGapIds.length;
+  const chips = [{ type: 'all', label: '全部' }].concat(Object.keys(GAP_TYPES).map(k => ({ type: k, label: GAP_TYPES[k].label })));
+  return `
+    <section>
+      <div class="page-head">
+        <div>
+          <h1>Gap 看板</h1>
+          <p>按 7 类研究缺口分型查看证据。勾选你认可的 gap，生成候选选题；每条都能点开原文核对。</p>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn" data-action="coverage">覆盖清单</button>
+          ${state.topicsGenerated ? '<button type="button" class="btn" data-action="goto" data-page="topics">查看已生成选题</button>' : ''}
+        </div>
+      </div>
+      <div class="filter-bar" aria-label="Gap 筛选">
+        ${chips.map(c => `<button type="button" class="chip ${state.filterType === c.type ? 'active' : ''}" data-action="set-gap-type" data-type="${c.type}">${c.label}</button>`).join('')}
+        <select class="select" id="filter-confidence" aria-label="按置信度筛选" style="max-width:150px">
+          <option value="all" ${state.filterConfidence === 'all' ? 'selected' : ''}>全部置信度</option>
+          <option value="high" ${state.filterConfidence === 'high' ? 'selected' : ''}>高置信</option>
+          <option value="medium" ${state.filterConfidence === 'medium' ? 'selected' : ''}>中置信</option>
+          <option value="low" ${state.filterConfidence === 'low' ? 'selected' : ''}>低置信</option>
+        </select>
+        <button type="button" class="btn small" data-action="toggle-sort">置信度 ${state.sortDesc ? '从高到低' : '从低到高'}</button>
+      </div>
+      ${list.length ? `<div class="gap-list">${list.map(renderGapCard).join('')}</div>` : `<div class="empty"><strong>没有匹配的 gap</strong>当前筛选条件下没有结果。<div style="margin-top:10px"><button type="button" class="btn" data-action="clear-filters">清除筛选</button></div></div>`}
+      <div class="sticky-actions">
+        <div><strong>${selected}</strong> 条 gap 已选 <span class="hint">· 勾选后生成候选选题</span></div>
+        <button type="button" class="btn primary" data-action="generate-topics" ${selected ? '' : 'disabled title="请先勾选至少 1 条 gap"'}>生成选题${selected ? `（${selected}）` : ''}</button>
+      </div>
+    </section>`;
+}
+
+/* ---------- Topics ---------- */
+function renderTopicCard(t, rank) {
+  const loading = state.regeneratingId === t.id;
+  const linked = t.gapIds.map(id => GAPS.find(g => g.id === id)).filter(Boolean);
+  return `<article class="topic-card" id="topic-${t.id}">
+    <div class="topic-head">
+      <div class="rank" aria-label="排名 ${rank}">#${rank}</div>
+      <div style="flex:1">
+        <h3 class="topic-title">${escapeHtml(t.title)}</h3>
+        <p class="topic-rq">${escapeHtml(t.rq)}</p>
+        <div class="actions" style="margin-top:8px">
+          <span class="total-score">综合分 ${totalScore(t)}</span>
+          ${linked.map(g => `<button type="button" class="evidence-chip" data-action="open-evidence" data-gap="${g.id}" data-index="0">关联 gap：${GAP_TYPES[g.type].label}</button>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="score-grid">
+      <div class="score"><strong>${t.scores.novelty}</strong><span>新颖性</span></div>
+      <div class="score"><strong>${t.scores.feasibility}</strong><span>可行性</span></div>
+      <div class="score"><strong>${t.scores.value}</strong><span>价值</span></div>
+      <div class="score risk"><strong>${t.scores.risk}</strong><span>风险（低更好）</span></div>
+    </div>
+    <div class="topic-section"><h4>创新点</h4><p>${escapeHtml(t.novelty)}</p></div>
+    <div class="topic-section"><h4>可行性</h4><p>${escapeHtml(t.feasibility)}</p></div>
+    <div class="topic-section"><h4>所需数据 / 方法</h4><p>${escapeHtml(t.dataMethod)}</p></div>
+    <div class="topic-section"><h4>主要风险</h4><ul>${t.risks.map(r => `<li>${escapeHtml(r)}</li>`).join('')}</ul></div>
+    <div class="topic-section"><h4>评分理由</h4><p>${escapeHtml(t.rationale)}</p></div>
+    <details>
+      <summary>导师可能质疑的问题（${t.challenges.length}）</summary>
+      <ul>${t.challenges.map(c => `<li>${escapeHtml(c)}</li>`).join('')}</ul>
+    </details>
+    <div class="topic-actions">
+      <button type="button" class="btn small" data-action="regenerate-topic" data-id="${t.id}" ${loading ? 'disabled' : ''}>${loading ? '重生成中…' : '重生成此选题'}</button>
+      <button type="button" class="btn ghost small" data-action="open-evidence" data-gap="${linked[0] ? linked[0].id : 'g1'}" data-index="0">查看证据</button>
+    </div>
+  </article>`;
+}
+
+function renderTopics() {
+  const ranked = rankedTopics();
+  const rows = ranked.map((t, i) => `<tr><td>#${i + 1}</td><td>${escapeHtml(t.title)}</td><td>${t.scores.novelty}</td><td>${t.scores.feasibility}</td><td>${t.scores.value}</td><td>${t.scores.risk}</td><td><strong>${totalScore(t)}</strong></td></tr>`).join('');
+  return `
+    <section>
+      <div class="page-head">
+        <div>
+          <h1>选题与评估</h1>
+          <p>基于你勾选的 gap 生成候选选题，按新颖性/可行性/价值/风险四维评分排序。评分理由可追溯到 gap 与原文。</p>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn" data-action="goto" data-page="gaps">返回 Gap 看板</button>
+          <button type="button" class="btn primary" data-action="goto" data-page="report">下一步：行动建议</button>
+        </div>
+      </div>
+      <div class="card matrix" style="margin-bottom:16px">
+        <table>
+          <caption style="text-align:left;padding:12px 12px 0;color:var(--muted);font-size:12px">固定权重：新颖性 30% · 可行性 25% · 价值 30% · 风险 15%（风险反向计分）</caption>
+          <thead><tr><th>排名</th><th>选题</th><th>新颖性</th><th>可行性</th><th>价值</th><th>风险（低更好）</th><th>综合分</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+      ${ranked.length ? `<div class="topic-list">${ranked.map((t, i) => renderTopicCard(t, i + 1)).join('')}</div>` : '<div class="empty"><strong>还没有选题</strong>请先在 Gap 看板勾选 gap 并生成选题。</div>'}
+      <div class="sticky-actions">
+        <span class="hint">原型固定四维权重；真实产品可在后续版本开放自定义权重。</span>
+        <button type="button" class="btn primary" data-action="goto" data-page="report">下一步：行动建议</button>
+      </div>
+    </section>`;
+}
+
+/* ---------- Report ---------- */
+function renderActionCard(t, rank) {
+  const a = t.actions;
+  const reading = a.reading.map(id => `<li>${escapeHtml(paperTitle(id))}</li>`).join('');
+  return `<div class="card action-card">
+    <h3>#${rank} ${escapeHtml(t.title)}</h3>
+    <p class="tiny muted">${escapeHtml(t.rq)}</p>
+    <h4 style="margin:10px 0 4px">补读文献</h4><ul>${reading}</ul>
+    <h4 style="margin:10px 0 4px">补学方法</h4><ul>${a.methods.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>
+    <h4 style="margin:10px 0 4px">补采数据</h4><ul>${a.data.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul>
+    <h4 style="margin:10px 0 4px">建议检索词</h4><p class="tiny">${a.searchTerms.map(x => `<code>${escapeHtml(x)}</code>`).join(' · ')}</p>
+  </div>`;
+}
+
+function renderReport() {
+  const ranked = rankedTopics();
+  const advisor = state.reportVariant === 'advisor';
+  const gapRows = GAPS.map(g => `<tr><td><span class="badge ${GAP_TYPES[g.type].cls}">${GAP_TYPES[g.type].label}</span></td><td>${escapeHtml(g.statement)}</td><td>${confidenceLabel(g.confidence)}</td><td>${g.evidence.length}</td></tr>`).join('');
+  const topicRows = ranked.map((t, i) => `<tr><td>#${i + 1}</td><td>${escapeHtml(t.title)}</td><td>${t.scores.novelty}/${t.scores.feasibility}/${t.scores.value}/${t.scores.risk}</td><td><strong>${totalScore(t)}</strong></td></tr>`).join('');
+  const topicDetails = ranked.map((t, i) => `
+    <h4>#${i + 1} ${escapeHtml(t.title)}</h4>
+    <p><strong>研究问题：</strong>${escapeHtml(t.rq)}</p>
+    <p><strong>综合分：</strong>${totalScore(t)}（新颖性 ${t.scores.novelty} / 可行性 ${t.scores.feasibility} / 价值 ${t.scores.value} / 风险 ${t.scores.risk}，风险越低越好）</p>
+    <p><strong>风险：</strong>${t.risks.map(escapeHtml).join('；')}</p>
+    <ul>${t.challenges.map(c => `<li>${escapeHtml(c)}</li>`).join('')}</ul>
+  `).join('');
+  const evidenceAppendix = advisor ? `
+    <h3>证据附录</h3>
+    ${GAPS.map(g => `<div style="margin-bottom:12px"><strong>${GAP_TYPES[g.type].label}：${escapeHtml(g.statement)}</strong><ul>${g.evidence.map(ev => `<li>${escapeHtml(paperTitle(ev.paperId))}，${escapeHtml(ev.location)}：「${escapeHtml(ev.quote)}」</li>`).join('')}</ul></div>`).join('')}
+  ` : '';
+  return `
+    <section>
+      <div class="page-head">
+        <div>
+          <h1>行动建议与报告</h1>
+          <p>把 gap、选题、评估与证据整理成可讨论的材料；导出后可直接用于开题讨论。</p>
+        </div>
+        <div class="actions no-print">
+          <button type="button" class="btn" data-action="goto" data-page="topics">返回选题与评估</button>
+          <button type="button" class="btn primary" data-action="download-md">下载 Markdown</button>
+          <button type="button" class="btn" data-action="print-report">打印 / 另存 PDF</button>
+        </div>
+      </div>
+      <div class="report-grid">
+        <div class="card report-preview">
+          <h2>${escapeHtml(state.projectName || '未命名项目')} · 选题分析报告</h2>
+          <p class="tiny muted">生成日期：2026-11-29 · 模式：${state.mode === 'fast' ? '快速' : '精修'} · 演示数据</p>
+          <h3>分析概览</h3>
+          <p>已纳入 ${state.papers.length} 篇；未纳入（过滤） ${state.filteredFiles.length} 篇；识别 ${GAPS.length} 条研究缺口；生成 ${ranked.length} 个候选选题。每个已选 PDF 生成一张演示卡片；不解析所选正文。</p>
+          ${state.filteredFiles.length ? `<h3>未纳入（过滤清单）</h3><ul>${state.filteredFiles.map(f => `<li><span class="badge status-notincluded">未纳入</span> ${escapeHtml(f.name)} — 原因：${escapeHtml(f.reason)}</li>`).join('')}</ul>` : ''}
+          <h3>研究缺口清单</h3>
+          <table><thead><tr><th>类型</th><th>缺口</th><th>置信度</th><th>证据数</th></tr></thead><tbody>${gapRows}</tbody></table>
+          <h3>选题与评估</h3>
+          <table><thead><tr><th>排名</th><th>选题</th><th>四维分</th><th>综合分</th></tr></thead><tbody>${topicRows}</tbody></table>
+          <h3>选题详情</h3>
+          ${topicDetails}
+          ${advisor ? `<h3>方法与覆盖说明</h3><p>本报告按已选 PDF 数量生成演示论文卡片（模板内容），并附 6 条人工构造的 gap；真实产品会在批量 PDF 上执行解析、逐篇抽取、gap 分型与选题评估，并记录模型/提示词版本。覆盖：已纳入 ${state.papers.length} 篇，未纳入（过滤） ${state.filteredFiles.length} 篇，已排除 ${state.removedCount || 0} 篇。</p>` : ''}
+          ${evidenceAppendix}
+          <h3>局限</h3>
+          <ul><li>原型使用演示数据，不代表真实分析质量。</li><li>评分是 PM 构造的四维 rubric，需在真实试点中校准。</li><li>工具不替代导师判断；选题创新性最终由用户与导师确认。</li></ul>
+        </div>
+        <aside class="no-print">
+          <div class="card" style="margin-bottom:14px">
+            <h3 style="margin:0 0 8px">导出设置</h3>
+            <div class="field">
+              <label>报告版本</label>
+              <div class="segmented" role="group" aria-label="报告版本">
+                <button type="button" data-action="set-report-variant" data-variant="brief" class="${!advisor ? 'active' : ''}">简版</button>
+                <button type="button" data-action="set-report-variant" data-variant="advisor" class="${advisor ? 'active' : ''}">导师讨论版</button>
+              </div>
+            </div>
+            <div class="actions">
+              <button type="button" class="btn primary" data-action="download-md">下载 Markdown</button>
+              <button type="button" class="btn" data-action="print-report">打印 / 另存 PDF</button>
+            </div>
+            <p class="tiny muted" style="margin:10px 0 0">原型在浏览器内生成报告；真实产品由后端生成并保留版本。</p>
+          </div>
+          <h3 style="font-size:16px;margin:0 0 10px">行动建议</h3>
+          ${ranked.map((t, i) => renderActionCard(t, i + 1)).join('')}
+        </aside>
+      </div>
+    </section>`;
+}
+
+/* ---------- Evidence / Chat / Modal ---------- */
+function openEvidence(gapId, index) {
+  state.evidence = { gapId, index: Number(index) || 0 };
+  state.chatOpen = false;
+  render();
+}
+
+function renderEvidence() {
+  const el = document.getElementById('evidence-drawer');
+  if (!state.evidence) { el.classList.remove('open'); el.innerHTML = ''; return; }
+  const g = GAPS.find(x => x.id === state.evidence.gapId);
+  if (!g) { state.evidence = null; el.classList.remove('open'); el.innerHTML = ''; return; }
+  const ev = g.evidence[state.evidence.index] || g.evidence[0];
+  const paper = state.papers.find(p => p.id === ev.paperId);
+  el.innerHTML = `
+    <div class="drawer-head">
+      <h2>证据</h2>
+      <button type="button" class="btn ghost" data-action="close-evidence" aria-label="关闭证据抽屉">✕</button>
+    </div>
+    <div class="drawer-body">
+      <div class="actions" style="margin-bottom:8px">
+        <span class="badge ${GAP_TYPES[g.type].cls}">${GAP_TYPES[g.type].label}</span>
+        <span class="badge ${confidenceClass(g.confidence)}">${confidenceLabel(g.confidence)}</span>
+      </div>
+      <h3 style="margin:0 0 8px">${escapeHtml(g.statement)}</h3>
+      <p class="muted tiny">${escapeHtml(g.rationale)}</p>
+      <div class="divider"></div>
+      <h4 style="margin:0 0 6px">原文摘录</h4>
+      <blockquote style="margin:0;padding:12px;background:var(--surface-2);border-left:3px solid var(--brand);border-radius:0 8px 8px 0">${escapeHtml(ev.quote)}</blockquote>
+      <p class="tiny muted" style="margin-top:10px">${escapeHtml(paper ? paper.title : '（该文献已移除或未纳入）')} · ${escapeHtml(ev.location)}</p>
+      <div class="actions" style="margin-top:14px">
+        <button type="button" class="btn primary" data-action="locate-paper" data-id="${ev.paperId}" ${paper ? '' : 'disabled title="该文献不在当前清单"'}>定位到论文卡片</button>
+        <button type="button" class="btn" data-action="close-evidence">关闭</button>
+      </div>
+    </div>`;
+  el.classList.add('open');
+}
+
+function locatePaper(id) {
+  const paper = state.papers.find(p => p.id === id);
+  if (!paper) { toast('该文献不在当前清单，无法定位'); return; }
+  state.evidence = null;
+  state.page = 'papers';
+  state.highlightedPaper = id;
+  render();
+  setTimeout(() => {
+    const el = document.getElementById('paper-' + id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 80);
+  setTimeout(() => { state.highlightedPaper = null; if (state.page === 'papers') render(); }, 2600);
+}
+
+function renderChat() {
+  const el = document.getElementById('chat-drawer');
+  if (!state.chatOpen) { el.classList.remove('open'); el.innerHTML = ''; return; }
+  const msgs = state.chatMessages.map(m => {
+    const cites = (m.cites || []).map(c => `<button type="button" class="cite" data-action="open-evidence" data-gap="${c.gapId}" data-index="${c.index}">${escapeHtml(c.label)}</button>`).join('');
+    return `<div class="msg ${m.role}">${escapeHtml(m.text)}${cites}</div>`;
+  }).join('');
+  el.innerHTML = `
+    <div class="drawer-head">
+      <h2>追问</h2>
+      <button type="button" class="btn ghost" data-action="close-chat" aria-label="关闭追问侧栏">✕</button>
+    </div>
+    <div class="drawer-body chat-messages" role="log" aria-live="polite">${msgs}</div>
+    <div class="chat-suggestions">
+      <button type="button" class="chip" data-action="chat-suggestion" data-text="这些 gap 的证据够吗？">证据够吗？</button>
+      <button type="button" class="chip" data-action="chat-suggestion" data-text="帮我比较前两个选题">比较前两个选题</button>
+      <button type="button" class="chip" data-action="chat-suggestion" data-text="这个选题的最大风险是什么？">最大风险？</button>
+    </div>
+    <div class="chat-input-row">
+      <input id="chat-input" class="input" placeholder="基于当前项目提问…" aria-label="追问输入">
+      <button type="button" class="btn primary" data-action="send-chat">发送</button>
+    </div>`;
+  el.classList.add('open');
+  const box = el.querySelector('.chat-messages');
+  if (box) box.scrollTop = box.scrollHeight;
+}
+
+function sendChat(textArg) {
+  const input = document.getElementById('chat-input');
+  const text = String(textArg != null ? textArg : (input ? input.value : '')).trim();
+  if (!text) { toast('请输入问题'); return; }
+  if (input) input.value = '';
+  state.chatMessages.push({ role: 'user', text });
+  save(); render();
+  setTimeout(() => {
+    state.chatMessages.push(makeChatReply(text));
+    save(); render();
+    if (state.chatOpen) {
+      const box = document.querySelector('.chat-messages');
+      if (box) box.scrollTop = box.scrollHeight;
+    }
+  }, 650);
+}
+
+function makeChatReply(text) {
+  if (state.analysis !== 'done') {
+    return { role: 'assistant', text: '先完成文件分析，我才能基于当前项目回答。请到「项目/上传」选择文件并开始分析。', cites: [] };
+  }
+  const ranked = rankedTopics();
+  const top = ranked[0];
+  if (!top && !/证据|引用|gap|缺口/.test(text)) {
+    return { role: 'assistant', text: '当前还没有生成选题。请先在 Gap 看板勾选 gap 并生成选题。', cites: [] };
+  }
+  if (/证据|引用|gap|缺口/.test(text)) {
+    const g = top ? (GAPS.find(x => x.id === top.gapIds[0]) || GAPS[0]) : GAPS[0];
+    const ev = g.evidence[0];
+    return {
+      role: 'assistant',
+      text: `以「${g.statement}」为例：${ev.quote}（${paperTitle(ev.paperId)}，${ev.location}）。这条 gap 的置信度为${confidenceLabel(g.confidence)}。`,
+      cites: [{ label: '查看证据', gapId: g.id, index: 0 }]
+    };
+  }
+  if (/比较|对比|排序/.test(text)) {
+    const a = ranked[0], b = ranked[1] || ranked[0];
+    return {
+      role: 'assistant',
+      text: `当前排名：1）${a.title}（${totalScore(a)} 分）；2）${b.title}（${totalScore(b)} 分）。差异主要在价值与可行性；建议先做排名第一的选题，把第二个作为备选。`,
+      cites: [{ label: '查看评估依据', gapId: a.gapIds[0], index: 0 }]
+    };
+  }
+  if (/风险|难点/.test(text)) {
+    return {
+      role: 'assistant',
+      text: `排名第一的「${top.title}」主要风险：${top.risks.join('；')}。建议开题前先做小规模复现，确认数据与算力可承受。`,
+      cites: [{ label: '查看选题依据', gapId: top.gapIds[0], index: 0 }]
+    };
+  }
+  return { role: 'assistant', text: '我可以基于当前项目的 gap、选题与评估回答。试着问：「这些 gap 的证据够吗？」「帮我比较前两个选题」「这个选题的最大风险是什么？」', cites: [] };
+}
+
+function renderModal() {
+  const root = document.getElementById('modal-root');
+  if (!state.modal) { root.innerHTML = ''; return; }
+  const m = state.modal;
+  let body = '';
+  if (m.type === 'help') {
+    body = `<h2>帮助</h2><p>这是 Gap2Topic 的交互原型 v0.6，不是成品。所有数据为演示数据；选择文件只读取清单，不解析正文、不上传。建议按试用脚本体验完整流程。</p>
+      <ul><li>步骤条可前后切换；未完成前置步骤会提示。</li><li>每个按钮都有响应；证据可点开抽屉。</li><li>报告页可下载 Markdown 或打印为 PDF。</li></ul>
+      <div class="modal-actions"><button type="button" class="btn primary" data-action="close-modal">知道了</button></div>`;
+  } else if (m.type === 'settings') {
+    body = `<h2>设置</h2>
+      <p><strong>项目：</strong>${escapeHtml(state.projectName || '未命名项目')}</p>
+      <p><strong>模式：</strong>${state.mode === 'fast' ? '快速模式' : '精修模式'} · <strong>数据：</strong>演示数据</p>
+      <div class="note">文件只在浏览器内读取文件名/大小/类型；不上传、不解析、不持久化正文。</div>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-action="new-project">新建项目</button>
+        <button type="button" class="btn danger" data-action="delete-project">删除项目</button>
+        <button type="button" class="btn primary" data-action="close-modal">关闭</button>
+      </div>`;
+  } else if (m.type === 'newConfirm') {
+    body = `<h2>新建项目？</h2><p>当前项目的演示数据会被清空；此操作不可撤销。</p>
+      <div class="modal-actions"><button type="button" class="btn" data-action="close-modal">取消</button><button type="button" class="btn primary" data-action="new-confirm">新建</button></div>`;
+  } else if (m.type === 'deleteConfirm') {
+    body = `<h2>删除项目？</h2><p>将清除当前项目的文件清单、分析结果与追问记录；此操作不可撤销。</p>
+      <div class="modal-actions"><button type="button" class="btn" data-action="close-modal">取消</button><button type="button" class="btn danger" data-action="delete-confirm">确认删除</button></div>`;
+  } else if (m.type === 'editPaper') {
+    const p = state.papers.find(x => x.id === m.paperId);
+    if (!p) { state.modal = null; root.innerHTML = ''; return; }
+    const field = (id, label, value) => `<div class="field"><label for="${id}">${label}</label><input id="${id}" class="input" value="${escapeHtml(value)}"></div>`;
+    body = `<h2>编辑论文卡片</h2><p class="tiny">修改只影响当前演示项目；真实产品会保留编辑记录。</p>
+      ${field('edit-title', '标题', p.title)}
+      ${field('edit-rq', '研究问题', p.rq)}
+      ${field('edit-method', '方法', p.method)}
+      ${field('edit-data', '数据 / 样本', p.data)}
+      ${field('edit-findings', '主要结论', p.findings)}
+      ${field('edit-limitations', '局限', p.limitations)}
+      ${field('edit-future', '未来工作', p.futureWork)}
+      <div class="modal-actions"><button type="button" class="btn" data-action="close-modal">取消</button><button type="button" class="btn primary" data-action="save-paper" data-id="${p.id}">保存</button></div>`;
+  } else if (m.type === 'removeConfirm') {
+    const p = state.papers.find(x => x.id === m.paperId);
+    body = `<h2>移除这篇文献？</h2><p>${escapeHtml(p ? p.title : '')}</p><p class="tiny">移除后可在论文卡片页撤销；覆盖清单会更新。</p>
+      <div class="modal-actions"><button type="button" class="btn" data-action="close-modal">取消</button><button type="button" class="btn danger" data-action="confirm-remove" data-id="${m.paperId}">移除</button></div>`;
+  } else if (m.type === 'coverage') {
+    const included = state.papers.map(p => `<li>${escapeHtml(p.title)}${p.fileName ? ` <span class="muted tiny">（${escapeHtml(p.fileName)}）</span>` : ''}</li>`).join('');
+    const filtered = state.filteredFiles.map(f => `<li><span class="badge status-notincluded">未纳入</span> ${escapeHtml(f.name)} — <span class="muted">原因：${escapeHtml(f.reason)}</span></li>`).join('');
+    body = `<h2>覆盖清单</h2>
+      <p>已纳入 ${state.papers.length} 篇 · 未纳入（过滤） ${state.filteredFiles.length} 篇 · 已排除 ${state.removedCount || 0} 篇</p>
+      <h4>已纳入</h4><ul class="list-reset">${included || '<li class="muted">无</li>'}</ul>
+      <h4>未纳入（过滤清单）</h4><ul class="list-reset">${filtered || '<li class="muted">无</li>'}</ul>
+      <h4>已排除</h4><p>${state.removedCount ? (state.removedCount + ' 篇' + (state.lastRemoved ? '（最近一次：' + escapeHtml(state.lastRemoved.paper.title) + '）' : '')) : '无'}</p>
+      <div class="modal-actions"><button type="button" class="btn primary" data-action="close-modal">关闭</button></div>`;
+  } else if (m.type === 'regenerate') {
+    const t = state.topics.find(x => x.id === m.topicId);
+    body = `<h2>重生成选题</h2><p>${escapeHtml(t ? t.title : '')}</p>
+      <div class="field"><label for="regen-constraint">可选约束</label><textarea id="regen-constraint" class="textarea" placeholder="例如：更偏工程实现 / 更偏理论 / 缩小到医疗场景"></textarea><div class="hint">原型会基于演示数据返回一个调整后的变体。</div></div>
+      <div class="modal-actions"><button type="button" class="btn" data-action="close-modal">取消</button><button type="button" class="btn primary" data-action="submit-regenerate" data-id="${m.topicId}">生成变体</button></div>`;
+  } else if (m.type === 'fastSummary') {
+    const topGaps = GAPS.slice().sort((a, b) => ({ high: 0, medium: 1, low: 2 }[a.confidence] - { high: 0, medium: 1, low: 2 }[b.confidence])).slice(0, 3);
+    const topTopics = rankedTopics().slice(0, 3);
+    body = `<h2>快速分析完成</h2><p>已用默认参数跑完演示流程。先看 top 结果，再决定是否进入精修。</p>
+      <h4>Top 3 研究缺口</h4><ul>${topGaps.map(g => `<li>${escapeHtml(g.statement)} <span class="badge ${confidenceClass(g.confidence)}">${confidenceLabel(g.confidence)}</span></li>`).join('')}</ul>
+      <h4>Top 3 候选选题</h4><ol>${topTopics.map(t => `<li>${escapeHtml(t.title)}（${totalScore(t)} 分）</li>`).join('')}</ol>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-action="close-modal">关闭</button>
+        <button type="button" class="btn" data-action="fast-switch-refine">切换精修模式</button>
+        <button type="button" class="btn primary" data-action="fast-goto-gaps">查看 Gap 看板</button>
+      </div>`;
+  }
+  root.innerHTML = `<div class="modal-backdrop" data-action="backdrop"><div class="modal" role="dialog" aria-modal="true">${body}</div></div>`;
+}
+
+/* ---------- Actions ---------- */
+function togglePaper(id) {
+  if (state.expandedPapers.includes(id)) state.expandedPapers = state.expandedPapers.filter(x => x !== id);
+  else state.expandedPapers.push(id);
+  save(); render();
+}
+
+function savePaper(id) {
+  const p = state.papers.find(x => x.id === id);
+  if (!p) { toast('未找到该论文'); return; }
+  const get = id => (document.getElementById(id) ? document.getElementById(id).value : '');
+  p.title = get('edit-title') || p.title;
+  p.rq = get('edit-rq');
+  p.method = get('edit-method');
+  p.data = get('edit-data');
+  p.findings = get('edit-findings');
+  p.limitations = get('edit-limitations');
+  p.futureWork = get('edit-future');
+  state.modal = null; save(); render(); toast('论文卡片已保存');
+}
+
+function confirmRemove(id) {
+  const idx = state.papers.findIndex(x => x.id === id);
+  if (idx < 0) { state.modal = null; render(); return; }
+  const paper = state.papers.splice(idx, 1)[0];
+  state.lastRemoved = { paper, index: idx };
+  state.removedCount = (state.removedCount || 0) + 1;
+  state.modal = null; save(); render(); toast('已移除文献');
+}
+
+function undoRemove() {
+  if (!state.lastRemoved) return;
+  const { paper, index } = state.lastRemoved;
+  state.papers.splice(Math.min(index, state.papers.length), 0, paper);
+  state.removedCount = Math.max(0, (state.removedCount || 0) - 1);
+  state.lastRemoved = null;
+  save(); render(); toast('已撤销移除');
+}
+
+function retryFiltered(id) {
+  const f = state.filteredFiles.find(x => x.id === id);
+  if (!f) return;
+  state.filteredFiles = state.filteredFiles.filter(x => x.id !== id);
+  state.files.push({ id: 'retry_file_' + Date.now(), name: f.name, size: f.size || 0, type: 'application/pdf' });
+  const template = deepCopy(RETRY_PAPER);
+  template.id = 'retry_' + Date.now();
+  template.title = '重试解析：' + f.name;
+  template.fileName = f.name;
+  template.status = 'parsed';
+  state.papers.push(template);
+  save(); render(); toast('重试成功（模拟）：已加入论文卡片');
+}
+
+function toggleGap(id) {
+  if (state.selectedGapIds.includes(id)) state.selectedGapIds = state.selectedGapIds.filter(x => x !== id);
+  else state.selectedGapIds.push(id);
+  save(); render();
+}
+
+function generateTopics() {
+  if (!state.selectedGapIds.length) { toast('请先勾选至少 1 条 gap'); return; }
+  state.topics = deepCopy(TOPICS);
+  state.topicsGenerated = true;
+  save(); render(); toast('已生成 4 个候选选题（演示数据）');
+  go('topics');
+}
+
+function submitRegenerate(id) {
+  const el = document.getElementById('regen-constraint');
+  const constraint = (el ? el.value : '').trim() || '默认方向';
+  const t = state.topics.find(x => x.id === id);
+  if (!t) { state.modal = null; render(); return; }
+  state.modal = null;
+  state.regeneratingId = id;
+  render();
+  setTimeout(() => {
+    t.title = t.title.replace(/（重生成）$/, '') + '（重生成）';
+    t.rq = t.rq + '（调整方向：' + constraint + '）';
+    t.scores.novelty = Math.min(5, t.scores.novelty + 1);
+    t.scores.feasibility = Math.max(1, t.scores.feasibility - (constraint.includes('工程') ? 0 : 1));
+    t.rationale = '已按约束「' + constraint + '」重生成：提高新颖性，重新平衡可行性。';
+    state.regeneratingId = null;
+    save(); render(); toast('已重生成该选题（演示变体）');
+  }, 1100);
+}
+
+function resetProject(isDelete) {
+  if (analysisTimer) { clearInterval(analysisTimer); analysisTimer = null; }
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
+  state = defaultState();
+  render();
+  toast(isDelete ? '项目已删除' : '已新建项目');
+}
+
+function handleFiles(fileList) {
+  if (!fileList || !fileList.length) return;
+  const incoming = Array.from(fileList);
+  const existingKeys = new Set(state.files.map(f => f.name + '::' + f.size));
+  const filteredKeys = new Set(state.filteredFiles.map(f => f.name + '::' + f.size));
+  const accepted = [];
+  const filtered = [];
+  incoming.forEach((f) => {
+    const key = f.name + '::' + f.size;
+    let reason = null;
+    if (!(f.type === 'application/pdf' || /\.pdf$/i.test(f.name))) reason = '非 PDF 文件（仅支持 .pdf）';
+    else if (f.size === 0) reason = '空文件（0 字节）';
+    else if (existingKeys.has(key) || filteredKeys.has(key)) reason = '重复文件（同名同大小）';
+    else if (state.files.length + accepted.length >= 100) reason = '超过 100 篇上限';
+    if (reason) {
+      if (!filteredKeys.has(key)) {
+        filtered.push({
+          id: 'ff_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name: f.name, size: f.size, reason
+        });
+        filteredKeys.add(key);
+      }
+      return;
+    }
+    accepted.push({
+      id: 'f_' + Date.now() + '_' + accepted.length + '_' + Math.random().toString(36).slice(2, 6),
+      name: f.name, size: f.size, type: f.type || 'application/pdf'
+    });
+    existingKeys.add(key);
+  });
+  state.files.push(...accepted);
+  state.filteredFiles.push(...filtered);
+  const parts = [];
+  if (accepted.length) parts.push(`已加入 ${accepted.length} 个 PDF`);
+  if (filtered.length) parts.push(`未纳入 ${filtered.length} 个（原因见文件区）`);
+  toast(parts.length ? parts.join('；') : '没有新增文件（重复文件已在未纳入清单中）');
+  save(); render();
+}
+
+function loadDemoFiles() {
+  const demos = [
+    ['fedavg_survey_2023.pdf', 2450000],
+    ['scaffold_2020.pdf', 1820000],
+    ['fedprox_2020.pdf', 1630000],
+    ['moon_2021.pdf', 2110000],
+    ['fednova_2020.pdf', 1740000],
+    ['pfl_survey_2022.pdf', 1980000],
+    ['client_drift_2023.pdf', 1560000],
+    ['feddyn_2021.pdf', 1890000],
+    ['compression_2022.pdf', 1720000],
+    ['fairness_2023.pdf', 2040000],
+    ['hetero_arch_2024.pdf', 2210000],
+    ['benchmark_2024.pdf', 2360000]
+  ];
+  let added = 0;
+  demos.forEach(([name, size], i) => {
+    if (!state.files.some(f => f.name === name) && !state.filteredFiles.some(f => f.name === name)) {
+      state.files.push({ id: 'demo_' + i, name, size, type: 'application/pdf' });
+      added++;
+    }
+  });
+  let filtered = 0;
+  const scanName = 'scanned_legacy_fedavg.pdf';
+  if (!state.files.some(f => f.name === scanName) && !state.filteredFiles.some(f => f.name === scanName)) {
+    state.filteredFiles.push({ id: 'demo_scan', name: scanName, size: 980000, reason: '扫描版 PDF（需 OCR；原型不解析）' });
+    filtered++;
+  }
+  toast(added || filtered
+    ? `已载入 ${added} 个演示 PDF${filtered ? `；未纳入 ${filtered} 个扫描版（演示项，原因见文件区）` : ''}`
+    : '演示文件已存在');
+  save(); render();
+}
+
+function startAnalysis() {
+  if (state.analysis === 'running') return;
+  if (!state.projectName.trim()) { toast('请先填写项目名称'); return; }
+  if (!state.files.length) { toast(state.filteredFiles.length ? '没有可分析的 PDF；请查看未纳入清单的原因' : '请先选择 PDF 文件，或点击「载入演示文件」'); return; }
+  if (analysisTimer) { clearInterval(analysisTimer); analysisTimer = null; }
+  state.analysis = 'running';
+  state.progress = 8;
+  state.stage = '准备上传';
+  state.papers = [];
+  state.topics = [];
+  state.topicsGenerated = false;
+  state.selectedGapIds = [];
+  state.removedCount = 0;
+  state.lastRemoved = null;
+  state.page = 'upload';
+  state.modal = null;
+  state.evidence = null;
+  state.chatOpen = false;
+  render();
+  const stages = [
+    { p: 18, t: '上传文件' },
+    { p: 38, t: '解析 PDF 与元数据' },
+    { p: 58, t: '逐篇结构化抽取（演示模板）' },
+    { p: 76, t: '识别研究缺口（7 类分型）' },
+    { p: 92, t: '生成并评估候选选题' },
+    { p: 100, t: '分析完成' }
+  ];
+  let i = 0;
+  analysisTimer = setInterval(() => {
+    i++;
+    if (i < stages.length) {
+      state.progress = stages[i].p;
+      state.stage = stages[i].t;
+      render();
+    } else {
+      clearInterval(analysisTimer);
+      analysisTimer = null;
+      state.analysis = 'done';
+      state.progress = 100;
+      state.stage = '分析完成';
+      state.papers = buildPapersFromFiles(state.files);
+      save(); render();
+      if (state.mode === 'fast') {
+        state.modal = { type: 'fastSummary' };
+        render();
+      } else {
+        toast('分析完成：' + state.papers.length + ' 张论文卡片已生成（演示模板）');
+        go('papers');
+      }
+    }
+  }, 600);
+}
+
+/* ---------- Export ---------- */
+function buildReportMarkdown() {
+  const ranked = rankedTopics();
+  const lines = [];
+  lines.push(`# ${state.projectName || '未命名项目'} · 选题分析报告`);
+  lines.push('');
+  lines.push(`> 生成日期：2026-11-29 · 模式：${state.mode === 'fast' ? '快速' : '精修'} · 演示数据`);
+  lines.push(`> 已纳入 ${state.papers.length} 篇 · 未纳入（过滤） ${state.filteredFiles.length} 篇 · 已排除 ${state.removedCount || 0} 篇`);
+  lines.push('');
+  if (state.filteredFiles.length) {
+    lines.push('## 未纳入（过滤清单）');
+    state.filteredFiles.forEach(f => lines.push(`- [未纳入] ${f.name} — 原因：${f.reason}`));
+    lines.push('');
+  }
+  lines.push('## 研究缺口清单');
+  lines.push('');
+  lines.push('| 类型 | 缺口 | 置信度 | 证据 |');
+  lines.push('| --- | --- | --- | --- |');
+  GAPS.forEach(g => {
+    lines.push(`| ${GAP_TYPES[g.type].label} | ${g.statement} | ${confidenceLabel(g.confidence)} | ${g.evidence.map(e => `${paperTitle(e.paperId)} ${e.location}`).join('；')} |`);
+  });
+  lines.push('');
+  lines.push('## 选题与评估');
+  lines.push('');
+  lines.push('| 排名 | 选题 | 新颖性 | 可行性 | 价值 | 风险（低更好） | 综合分 |');
+  lines.push('| --- | --- | --- | --- | --- | --- | --- |');
+  ranked.forEach((t, i) => {
+    lines.push(`| #${i + 1} | ${t.title} | ${t.scores.novelty} | ${t.scores.feasibility} | ${t.scores.value} | ${t.scores.risk} | ${totalScore(t)} |`);
+  });
+  lines.push('');
+  ranked.forEach((t, i) => {
+    lines.push(`### #${i + 1} ${t.title}`);
+    lines.push('');
+    lines.push(`- 研究问题：${t.rq}`);
+    lines.push(`- 创新点：${t.novelty}`);
+    lines.push(`- 可行性：${t.feasibility}`);
+    lines.push(`- 数据/方法：${t.dataMethod}`);
+    lines.push(`- 风险：${t.risks.join('；')}`);
+    lines.push('');
+    lines.push('导师可能质疑的问题：');
+    t.challenges.forEach(c => lines.push(`- ${c}`));
+    lines.push('');
+    lines.push('行动建议：');
+    lines.push(`- 补读：${t.actions.reading.map(paperTitle).join('；')}`);
+    lines.push(`- 方法：${t.actions.methods.join('；')}`);
+    lines.push(`- 数据：${t.actions.data.join('；')}`);
+    lines.push(`- 检索词：${t.actions.searchTerms.join('；')}`);
+    lines.push('');
+  });
+  lines.push('## 局限');
+  lines.push('');
+  lines.push('- 本报告为交互原型演示，使用内置演示数据，不解析用户所选文件。');
+  lines.push('- 评分为四维 rubric（新颖性 30% / 可行性 25% / 价值 30% / 风险 15%，风险反向计分）。');
+  lines.push('- 工具不替代导师判断；选题创新性最终由用户与导师确认。');
+  lines.push('');
+  if (state.reportVariant === 'advisor') {
+    lines.push('## 方法与覆盖');
+    lines.push('');
+    lines.push(`- 已纳入 ${state.papers.length} 篇，未纳入（过滤） ${state.filteredFiles.length} 篇，已排除 ${state.removedCount || 0} 篇。`);
+    lines.push('- 原型按已选 PDF 数量生成演示论文卡片（模板内容），并附 6 条人工构造 gap；真实产品会在批量 PDF 上执行解析、逐篇抽取、gap 分型与选题评估。');
+    lines.push('');
+    lines.push('## 证据附录');
+    lines.push('');
+    GAPS.forEach(g => {
+      lines.push(`### ${GAP_TYPES[g.type].label}：${g.statement}`);
+      lines.push('');
+      g.evidence.forEach(e => lines.push(`- ${paperTitle(e.paperId)}，${e.location}：「${e.quote}」`));
+      lines.push('');
+    });
+  }
+  return lines.join('\n');
+}
+
+function downloadMd() {
+  if (!state.topicsGenerated || !state.topics.length) { toast('请先生成选题'); return; }
+  const md = buildReportMarkdown();
+  const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Gap2Topic-${(state.projectName || '报告').replace(/[\\/:*?"<>|]/g, '_')}.md`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 800);
+  toast('报告已下载（Markdown）');
+}
+
+/* ---------- Event wiring ---------- */
+document.addEventListener('click', (e) => {
+  const target = e.target.closest('[data-action]');
+  if (!target) return;
+  const action = target.dataset.action;
+  const id = target.dataset.id;
+  switch (action) {
+    case 'goto': go(target.dataset.page); break;
+    case 'toggle-mode':
+      state.mode = state.mode === 'fast' ? 'refine' : 'fast';
+      save(); render(); toast(state.mode === 'fast' ? '已切换为快速模式' : '已切换为精修模式'); break;
+    case 'set-mode':
+      state.mode = target.dataset.mode; save(); render(); break;
+    case 'select-files': {
+      const input = document.getElementById('file-input');
+      if (input) input.click();
+      break;
+    }
+    case 'demo-files': loadDemoFiles(); break;
+    case 'remove-file': {
+      const fid = target.dataset.fid;
+      state.files = state.files.filter(f => f.id !== fid);
+      save(); render(); toast('已移除文件');
+      break;
+    }
+    case 'remove-filtered': {
+      const ffid = target.dataset.id;
+      state.filteredFiles = state.filteredFiles.filter(f => f.id !== ffid);
+      save(); render(); toast('已移除未纳入记录');
+      break;
+    }
+    case 'start-analysis': startAnalysis(); break;
+    case 'new-project': state.modal = { type: 'newConfirm' }; render(); break;
+    case 'new-confirm': resetProject(false); break;
+    case 'delete-project': state.modal = { type: 'deleteConfirm' }; render(); break;
+    case 'delete-confirm': resetProject(true); break;
+    case 'close-modal': state.modal = null; render(); break;
+    case 'backdrop': if (e.target === target) { state.modal = null; render(); } break;
+    case 'open-help': state.modal = { type: 'help' }; render(); break;
+    case 'open-settings': state.modal = { type: 'settings' }; render(); break;
+    case 'toggle-paper': togglePaper(id); break;
+    case 'edit-paper': state.modal = { type: 'editPaper', paperId: id }; render(); break;
+    case 'save-paper': savePaper(id); break;
+    case 'remove-paper': state.modal = { type: 'removeConfirm', paperId: id }; render(); break;
+    case 'confirm-remove': confirmRemove(id); break;
+    case 'undo-remove': undoRemove(); break;
+    case 'retry-filtered': retryFiltered(id); break;
+    case 'coverage': state.modal = { type: 'coverage' }; render(); break;
+    case 'open-evidence': openEvidence(target.dataset.gap, target.dataset.index); break;
+    case 'close-evidence': state.evidence = null; render(); break;
+    case 'locate-paper': locatePaper(target.dataset.id); break;
+    case 'set-gap-type': state.filterType = target.dataset.type; save(); render(); break;
+    case 'toggle-sort': state.sortDesc = !state.sortDesc; save(); render(); break;
+    case 'clear-filters': state.filterType = 'all'; state.filterConfidence = 'all'; save(); render(); break;
+    case 'toggle-gap': toggleGap(id); break;
+    case 'generate-topics': generateTopics(); break;
+    case 'regenerate-topic': state.modal = { type: 'regenerate', topicId: id }; render(); break;
+    case 'submit-regenerate': submitRegenerate(id); break;
+    case 'open-chat':
+      state.chatOpen = true; state.evidence = null; render();
+      setTimeout(() => { const input = document.getElementById('chat-input'); if (input) input.focus(); }, 60);
+      break;
+    case 'close-chat': state.chatOpen = false; render(); break;
+    case 'send-chat': sendChat(); break;
+    case 'chat-suggestion': sendChat(target.dataset.text); break;
+    case 'set-report-variant': state.reportVariant = target.dataset.variant; save(); render(); break;
+    case 'download-md': downloadMd(); break;
+    case 'print-report': window.print(); break;
+    case 'fast-goto-gaps': state.modal = null; go('gaps'); break;
+    case 'fast-switch-refine': state.modal = null; state.mode = 'refine'; go('papers'); break;
+    default: break;
+  }
+});
+
+document.addEventListener('change', (e) => {
+  if (e.target.id === 'file-input') {
+    handleFiles(e.target.files);
+    e.target.value = '';
+  }
+  if (e.target.id === 'filter-confidence') {
+    state.filterConfidence = e.target.value;
+    save(); render();
+  }
+});
+
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'project-name') {
+    state.projectName = e.target.value;
+    const top = document.getElementById('top-project-name');
+    if (top) top.textContent = state.projectName || '未命名项目';
+    save();
+  }
+  if (e.target.id === 'research-direction') {
+    state.researchDirection = e.target.value;
+    save();
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (state.modal) { state.modal = null; render(); }
+    else if (state.evidence) { state.evidence = null; render(); }
+    else if (state.chatOpen) { state.chatOpen = false; render(); }
+  }
+  if (e.key === 'Enter' && e.target.id === 'chat-input') {
+    e.preventDefault();
+    sendChat();
+  }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role="button"][data-action]')) {
+    e.preventDefault();
+    e.target.click();
+  }
+});
+
+document.addEventListener('dragover', (e) => {
+  const dz = e.target.closest('[data-dropzone]');
+  if (dz) { e.preventDefault(); dz.classList.add('drag'); }
+});
+document.addEventListener('dragleave', (e) => {
+  const dz = e.target.closest('[data-dropzone]');
+  if (dz) dz.classList.remove('drag');
+});
+document.addEventListener('drop', (e) => {
+  const dz = e.target.closest('[data-dropzone]');
+  if (dz) {
+    e.preventDefault();
+    dz.classList.remove('drag');
+    handleFiles(e.dataTransfer.files);
+  }
+});
+
+/* ---------- Init ---------- */
+loadState();
+render();
+if (state.analysis === 'done' && state.page === 'upload') {
+  setTimeout(() => toast('已恢复上次项目；当前为演示数据'), 300);
+}
+</script>
+</body>
+</html>
