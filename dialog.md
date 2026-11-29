@@ -38,3 +38,5 @@
 - [2026-11-29 13:46] — | 方案选型 | Claude | 已执行本地绑定：git init -b main；origin=git@github.com:YangXinNewlife/aipaperdb.git；默认分支 main；尚未提交或推送 | 用户绑定指令；仓库为空 | .git/（新增，未跟踪任何成果文件） | 向用户确认推送范围（全部/仅本地/改私有/仅需求文档） | 待确认
 
 - [2026-11-29 13:47] — | 范围确认 | 用户/Claude | 用户选择「推送全部项目文件」：提交并推送 CLAUDE.md、dialog.md、01-需求确认清单.md、CHANGELOG.md、tests/、versions/、.claude/ 到 public 仓库 aipaperdb 的 main 分支 | 用户选项答复；仓库为空且 public | .git/（新增） | 执行 git add/commit/push；完成后登记结果 | 已确认
+
+- [2026-11-29 13:47] — | 推送完成 | Claude | 首次提交 3084f8d（10 个文件，812 行）已推送至 origin/main；本地 main 已跟踪 origin/main；仓库由空变为含初始项目；本记录随后随第二次提交推送 | git push 成功；git ls-remote origin 显示 main=3084f8d | .git/（新增）；dialog.md | 保持远端台账同步；绑定完成 | 已确认
