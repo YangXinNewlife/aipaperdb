@@ -1,0 +1,19 @@
+# GitHub Pages（Jekyll）发布白名单
+# 只发布站点文件：index.html、prototype.html、vendor/
+# 内部文档、历史快照、测试材料不进入公开站点。
+include:
+  - vendor
+exclude:
+  - README.md
+  - CLAUDE.md
+  - dialog.md
+  - CHANGELOG.md
+  - 01-需求确认清单.md
+  - 02-产品形态说明书.md
+  - 04-PRD.md
+  - 05-试用脚本.md
+  - 05-问题记录表.md
+  - 06-用户手册.md
+  - tests/
+  - versions/
+  - .claude/

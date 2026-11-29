@@ -10,11 +10,12 @@
 | 02-产品形态说明书.md | v0.2 | 2026-11-29 | versions/02-产品形态说明书_v0.1_1129.md |
 | 04-PRD.md | v0.5 | 2026-11-29 | versions/04-PRD_v0.4_1129.md |
 | prototype.html | v0.10 | 2026-11-29 | versions/prototype_v0.9_1129.html |
-| 05-试用脚本.md | v0.1 | 2026-11-29 | — |
-| 05-问题记录表.md | v0.1 | 2026-11-29 | — |
+| 05-试用脚本.md | v0.2 | 2026-11-29 | versions/05-试用脚本_v0.1_1129.md |
+| 05-问题记录表.md | v0.2 | 2026-11-29 | versions/05-问题记录表_v0.1_1129.md |
 | 06-用户手册.md | v0.4 | 2026-11-29 | versions/06-用户手册_v0.3_1129.md |
-| README.md | v0.3 | 2026-11-29 | versions/README_v0.2_1129.md |
-| index.html | v0.1 | 2026-11-29 | — |
+| README.md | v0.4 | 2026-11-29 | versions/README_v0.3_1129.md |
+| index.html | v0.2 | 2026-11-29 | versions/index_v0.1_1129.html |
+| _config.yml | v0.1 | 2026-11-29 | — |
 
 ## 变更记录格式
 
@@ -217,3 +218,10 @@
 - 变更原因：准备 GitHub Pages 公网展示入口；index.html 自动跳转 prototype.html，.nojekyll 关闭 Jekyll
 - 对应 dialog.md 记录：2026-11-29 15:13 发布请求；15:13 交付
 - 回滚方法：首版无快照；删除 index.html 与 .nojekyll 即可
+
+## 站点收敛与文档同步 v0.2 — 2026-11-29 16:42
+
+- 变更文件：index.html（v0.1 → v0.2）；README.md（v0.3 → v0.4）；05-试用脚本.md（v0.1 → v0.2）；05-问题记录表.md（v0.1 → v0.2）；_config.yml（新建，v0.1）；.nojekyll（删除）
+- 变更原因：处理线上巡检发现的 4 项问题——① index 增加内联 SVG favicon，修复 `/favicon.ico` 404；② 新增 `_config.yml` 并删除 `.nojekyll`，让 GitHub Pages 只发布 index.html、prototype.html、vendor/，排除内部文档、versions/、tests/；③ 05 试用材料同步 prototype v0.10 / 04-PRD v0.5，修正相关性判断、重置方式与未纳入表述；④ README 增加在线体验链接，校正文档地图、版本表、目录树与 FAQ
+- 对应 dialog.md 记录：2026-11-29 16:38 快照；16:42 用户要求「所有问题都处理完成」；16:42 实施
+- 回滚方法：从 versions/ 复制 index_v0.1_1129.html、README_v0.3_1129.md、05-试用脚本_v0.1_1129.md、05-问题记录表_v0.1_1129.md 回项目根并去掉版本后缀；删除 _config.yml，新建空 `.nojekyll`；在 dialog.md 登记回滚原因

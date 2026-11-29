@@ -5,8 +5,9 @@
 > 批量 PDF → 研究缺口（gap）→ 候选选题 → 四维评估 → 可导出报告
 
 **仓库**：https://github.com/YangXinNewlife/aipaperdb
+**在线体验**：https://yangxinnewlife.github.io/aipaperdb/
 **当前原型**：`prototype.html` v0.10
-**文档版本**：README v0.3（2026-11-29）
+**文档版本**：README v0.4（2026-11-29）
 
 ---
 
@@ -65,7 +66,9 @@ Gap2Topic 是一个面向**理工科研究生**的选题辅助工具原型：
 
 ### 3.1 运行
 
-无需安装、无需服务器：
+**在线体验（推荐）**：https://yangxinnewlife.github.io/aipaperdb/
+
+本地运行不需要安装、不需要服务器：
 
 ```bash
 open prototype.html
@@ -157,11 +160,12 @@ flowchart LR
 | [02-产品形态说明书.md](02-产品形态说明书.md) | v0.2 | 产品形态选型与交互方式 |
 | 03-竞品分析报告.md | — | 未生成（联网受阻） |
 | [04-PRD.md](04-PRD.md) | v0.5 | 产品需求文档，原型的唯一需求依据 |
-| [05-试用脚本.md](05-试用脚本.md) | v0.1 | 4 个日常任务、观察点、访谈问题 |
-| [05-问题记录表.md](05-问题记录表.md) | v0.1 | 试用问题记录表 |
-| [06-用户手册.md](06-用户手册.md) | v0.3 | 操作流程、逐页步骤、常见问题 |
+| [05-试用脚本.md](05-试用脚本.md) | v0.2 | 4 个日常任务、观察点、访谈问题 |
+| [05-问题记录表.md](05-问题记录表.md) | v0.2 | 试用问题记录表 |
+| [06-用户手册.md](06-用户手册.md) | v0.4 | 操作流程、逐页步骤、常见问题 |
 | [prototype.html](prototype.html) | v0.10 | 静态 HTML + vendor PDF.js 交互原型 |
-| [index.html](index.html) | v0.1 | GitHub Pages 入口，自动跳转 prototype.html |
+| [index.html](index.html) | v0.2 | GitHub Pages 入口，自动跳转 prototype.html |
+| [_config.yml](_config.yml) | v0.1 | Pages 发布白名单：只发布站点文件，排除内部文档 |
 | [vendor/](vendor/) | PDF.js 3.11.174 | 本地 PDF 文本提取依赖（Apache-2.0） |
 | [CHANGELOG.md](CHANGELOG.md) | — | 版本对照表与变更记录 |
 | [dialog.md](dialog.md) | — | 决策台账（只追加） |
@@ -180,10 +184,12 @@ flowchart LR
 | 02-产品形态说明书.md | v0.2 | `versions/02-产品形态说明书_v0.1_1129.md` |
 | 04-PRD.md | v0.5 | `versions/04-PRD_v0.4_1129.md` |
 | prototype.html | v0.10 | `versions/prototype_v0.9_1129.html` |
-| 05-试用脚本.md | v0.1 | — |
-| 05-问题记录表.md | v0.1 | — |
-| 06-用户手册.md | v0.3 | `versions/06-用户手册_v0.2_1129.md` |
-| README.md | v0.3 | `versions/README_v0.2_1129.md` |
+| 05-试用脚本.md | v0.2 | `versions/05-试用脚本_v0.1_1129.md` |
+| 05-问题记录表.md | v0.2 | `versions/05-问题记录表_v0.1_1129.md` |
+| 06-用户手册.md | v0.4 | `versions/06-用户手册_v0.3_1129.md` |
+| README.md | v0.4 | `versions/README_v0.3_1129.md` |
+| index.html | v0.2 | `versions/index_v0.1_1129.html` |
+| _config.yml | v0.1 | — |
 
 > 完整历史快照在 `versions/`；版本变更记录以 [CHANGELOG.md](CHANGELOG.md) 为准。
 
@@ -207,7 +213,7 @@ cp versions/prototype_v0.7_1129.html prototype.html
 .
 ├── README.md
 ├── index.html
-├── .nojekyll
+├── _config.yml
 ├── CLAUDE.md
 ├── 01-需求确认清单.md
 ├── 02-产品形态说明书.md
@@ -226,9 +232,15 @@ cp versions/prototype_v0.7_1129.html prototype.html
 │   ├── 04-PRD_v0.2_1129.md
 │   ├── 04-PRD_v0.3_1129.md
 │   ├── 04-PRD_v0.4_1129.md
+│   ├── 05-试用脚本_v0.1_1129.md
+│   ├── 05-问题记录表_v0.1_1129.md
 │   ├── 06-用户手册_v0.1_1129.md
 │   ├── 06-用户手册_v0.2_1129.md
+│   ├── 06-用户手册_v0.3_1129.md
 │   ├── README_v0.1_1129.md
+│   ├── README_v0.2_1129.md
+│   ├── README_v0.3_1129.md
+│   ├── index_v0.1_1129.html
 │   ├── prototype_v0.1_1129.html
 │   ├── prototype_v0.2_1129.html
 │   ├── prototype_v0.3_1129.html
@@ -236,7 +248,8 @@ cp versions/prototype_v0.7_1129.html prototype.html
 │   ├── prototype_v0.5_1129.html
 │   ├── prototype_v0.6_1129.html
 │   ├── prototype_v0.7_1129.html
-│   └── prototype_v0.8_1129.html
+│   ├── prototype_v0.8_1129.html
+│   └── prototype_v0.9_1129.html
 ├── vendor/
 │   ├── pdf.min.js
 │   ├── pdf.worker.min.js
@@ -301,7 +314,7 @@ cp versions/prototype_v0.7_1129.html prototype.html
 | 为什么 58 篇 PDF 只有 6 条 gap？ | gap 与选题是固定演示数据，用于展示流程 |
 | 为什么卡片内容像模板？ | PDF 只用于相关性判断；卡片按已纳入 PDF 数量循环使用演示模板 |
 | 改了文件清单，卡片没变？ | 点「重新分析」 |
-| 数据会上传吗？ | 不会；只读取元数据，数据存在浏览器本地 |
+| 数据会上传吗？ | 不会；只在浏览器本地读取 PDF 前 2 页文本判断相关性，不上传，数据存在浏览器本地 |
 | 怎么回到初始状态？ | 设置 → 删除项目；或刷新页面重新操作 |
 | 怎么清空本地历史记录？ | 设置 → 清空本地历史记录；或打开 `prototype.html?reset=1`。只影响当前浏览器。 |
 | 打印是黑底吗？ | 不会；打印/另存 PDF 自动白底黑字 |

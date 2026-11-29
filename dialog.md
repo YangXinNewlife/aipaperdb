@@ -158,3 +158,13 @@
 - [2026-11-29 16:20] — | 范围确认 | 用户/Claude | 用户选择「重写历史为 GitHub noreply」：备份后改写全部提交作者/提交者邮箱并 force push；接受 commit hash 变化与 Pages 重建；先备份完整仓库 | 用户选项答复 | .git 历史；dialog.md | 执行 filter-branch + force push | 已确认
 
 - [2026-11-29 16:22] — | 隐私修复 | Claude | 已备份完整仓库至 /tmp/aipaperdb-before-email-rewrite-20261129.bundle；git filter-branch 改写 main 全部作者/提交者为 16781754+YangXinNewlife@users.noreply.github.com；force-with-lease 推送成功，远程 main d0d2fb3；本地旧 refs/reflog/gc 清理，旧邮箱本地计数 0；GitHub API 旧 SHA a3af072 仍返回 200（缓存/不可达对象，需 GitHub 支持或删库重建才能彻底清除）；Pages 仍 v0.10 | 用户选择；扫描与验证 | .git 历史；dialog.md | 如需彻底清除旧 SHA，联系 GitHub Support 或重建仓库；全局 git config/SSH key 注释仍含旧邮箱（不在仓库） | 已确认
+
+- [2026-11-29 16:33] — | 故障排查 | 用户/Claude | 用户反馈 GitHub Pages 打不开；核查：root/prototype/vendor 均返回 200，headless Chrome 加载 v0.10 且无 JS 错误，部署文件 hash 与本地一致，GitHub Status 正常；判断为客户端/网络/缓存或强制重写后的短暂 Pages 重建；未改代码 | 用户提示词；curl/puppeteer | 无 | 提供正确 URL 与排查步骤 | 已确认
+
+- [2026-11-29 16:37] — | 线上巡检 | Claude | 部署站全流程通过：root/prototype/vendor 200；PDF.js 内容判断 4 纳入/5 未纳入；4 卡片/6 gap/4 选题/报告/重置/移动端均正常；仅 favicon.ico 404；Pages 公开暴露 dialog.md/CLAUDE.md/CHANGELOG.md/tests/report.md；05 试用材料版本引用滞后；README 链接无缺失；旧 SHA 隐私残留仍在 | 用户要求；puppeteer/curl | 无 | 报告并给出修复选项 | 已确认
+
+- [2026-11-29 16:38] — | 版本快照 | Claude | 处理「所有问题」前先留快照：index v0.1、README v0.3、05-试用脚本 v0.1、05-问题记录表 v0.1 已复制到 versions/ | 项目纪律 2；即将修改 | versions/index_v0.1_1129.html；versions/README_v0.3_1129.md；versions/05-试用脚本_v0.1_1129.md；versions/05-问题记录表_v0.1_1129.md | 实施修复 | 已确认
+
+- [2026-11-29 16:42] — | 用户指令 | 用户/Claude | 用户要求「所有问题都处理完成」：处理线上巡检 4 项——favicon 404、Pages 暴露内部文档、05 材料版本引用滞后、README 缺在线入口；旧提交 SHA 隐私残留需 GitHub Support 或删库重建，非 git 可清除 | 用户提示词全文：「所有问题都处理完成」；16:37 巡检结论 | index.html；README.md；05-试用脚本.md；05-问题记录表.md；_config.yml；.nojekyll；CHANGELOG.md | 实施并推送；验证 Pages 仅发布站点文件 | 待确认
+
+- [2026-11-29 16:42] — | 站点收敛 | Claude | 已改：index 内联 SVG favicon（v0.2）；README 加在线链接并校正版本表/文档地图/FAQ（v0.4）；05-试用脚本与 05-问题记录表同步 v0.10 / 04-PRD v0.5（v0.2）；新增 _config.yml 排除内部文档、保留 vendor；删除 .nojekyll 以启用 Jekyll | 用户要求；本地文件核查 | index.html；README.md；05-试用脚本.md；05-问题记录表.md；_config.yml；.nojekyll；CHANGELOG.md | 提交推送后验证 `/aipaperdb/dialog.md` 等 404、root/prototype/vendor 200 | 待确认
