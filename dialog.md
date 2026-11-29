@@ -136,3 +136,5 @@
 - [2026-11-29 15:35] — | 功能交付 | Claude | prototype v0.9：上传进度条 + PDF 前 2 页文本相关性判断；相关才纳入并显示命中理由，不相关/无文本未纳入；支持重新判断；Chrome 实测 4 相关 PDF 纳入/4 不相关+1 非PDF 未纳入；改方向后重新判断可互换；卡片/报告显示纳入理由；PRD/手册/README 同步 | 用户需求；Chrome 实测 | prototype.html（v0.9）；vendor；04-PRD.md（v0.5）；06-用户手册.md（v0.3）；README.md（v0.2）；CHANGELOG.md | 用户浏览器复核；如需发布 GitHub Pages 需提交推送 | 待确认
 
 - [2026-11-29 15:41] — | 提交请求 | 用户/Claude | 用户要求「提交」：提交当前全部变更（prototype v0.9 + vendor PDF.js、04-PRD v0.5、06-用户手册 v0.3、README v0.2、versions 快照、CHANGELOG、dialog）至 origin/main | 用户提示词全文：「提交」 | 待提交文件 | git add/commit/push；完成后登记 commit hash | 已确认
+
+- [2026-11-29 15:42] — | 推送完成 | Claude | 提交 8e491d9（13 个文件，+3461/−120）已推送至 origin/main；远程 main 由 df1c82c 更新为 8e491d9；包含 prototype v0.9、vendor PDF.js、PRD v0.5、手册 v0.3、README v0.2、versions 快照；本记录随第二次提交推送 | git push 成功 | dialog.md | 保持台账同步；GitHub Pages 启用后线上为 v0.9 | 已确认
