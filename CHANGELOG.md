@@ -16,6 +16,7 @@
 | README.md | v0.4 | 2026-11-29 | versions/README_v0.3_1129.md |
 | index.html | v0.2 | 2026-11-29 | versions/index_v0.1_1129.html |
 | _config.yml | v0.1 | 2026-11-29 | — |
+| favicon.ico | v0.1 | 2026-11-29 | — |
 
 ## 变更记录格式
 
@@ -225,3 +226,10 @@
 - 变更原因：处理线上巡检发现的 4 项问题——① index 增加内联 SVG favicon，修复 `/favicon.ico` 404；② 新增 `_config.yml` 并删除 `.nojekyll`，让 GitHub Pages 只发布 index.html、prototype.html、vendor/，排除内部文档、versions/、tests/；③ 05 试用材料同步 prototype v0.10 / 04-PRD v0.5，修正相关性判断、重置方式与未纳入表述；④ README 增加在线体验链接，校正文档地图、版本表、目录树与 FAQ
 - 对应 dialog.md 记录：2026-11-29 16:38 快照；16:42 用户要求「所有问题都处理完成」；16:42 实施
 - 回滚方法：从 versions/ 复制 index_v0.1_1129.html、README_v0.3_1129.md、05-试用脚本_v0.1_1129.md、05-问题记录表_v0.1_1129.md 回项目根并去掉版本后缀；删除 _config.yml，新建空 `.nojekyll`；在 dialog.md 登记回滚原因
+
+## favicon.ico v0.1 — 2026-11-29 16:47
+
+- 变更文件：favicon.ico（新建，v0.1）
+- 变更原因：页面已使用内联 SVG favicon，浏览器不再请求 `/favicon.ico`；但直接访问该 URL 仍 404。补真实 ICO（16/32/48，金底黑 G）作为兜底，彻底消除 favicon 404
+- 对应 dialog.md 记录：2026-11-29 16:45 线上验证发现直接 URL 404；16:47 补齐
+- 回滚方法：删除 favicon.ico；index.html / prototype.html 的内联 SVG favicon 不受影响

@@ -174,3 +174,5 @@
 - [2026-11-29 16:45] — | 线上验证 | Claude | Pages 仅发布站点文件：root/prototype/vendor/pdf.min.js/pdf.worker.min.js 均 200；dialog.md、CLAUDE.md、CHANGELOG.md、README.md、tests/report.md、versions/、_config.yml 均 404；根页含内联 favicon，线上 v0.10；headless 全流程通过（4 纳入/5 未纳入、4 卡片、6 gap、4 选题、报告、?reset=1、移动端、0 JS 错误、0 4xx/失败请求） | curl/puppeteer | index.html；_config.yml；README.md；05 文档；CHANGELOG.md | 无 | 已确认
 
 - [2026-11-29 16:45] — | 残留说明 | Claude | 两项无法在本轮彻底清除：① 旧提交 SHA a3af072 仍可被 GitHub API 200 访问（旧邮箱元数据），git 操作无法删除，需 GitHub Support 或删库重建；② Pages 已排除内部文档，但仓库仍公开，github.com/raw 仍可访问这些文件；仓库级隐藏需改私有仓库或移除文件。本轮未执行破坏性操作 | GitHub API/curl 验证；仓库可见性核查 | 无 | 如用户要求，再评估联系 GitHub Support、删库重建或改私有 | 待确认
+
+- [2026-11-29 16:47] — | favicon 补齐 | Claude | 线上验证发现页面已无 favicon 请求，但直接访问 /favicon.ico 仍 404；新增真实 favicon.ico（16/32/48，金底黑 G）作为兜底；页面内联 SVG 保留，不修改 index/prototype 版本 | 用户要求「所有问题都处理完成」；curl 直接 URL 验证 | favicon.ico；CHANGELOG.md | 推送后验证 /favicon.ico 200、站点与排除规则不变 | 待确认
