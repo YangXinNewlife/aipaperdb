@@ -150,3 +150,5 @@
 - [2026-11-29 15:53] — | 范围确认 | 用户/Claude | 用户选择「GitHub Pages 站点重置」：新增 设置→清空本地历史记录 与 ?reset=1 链接，推送后清空当前浏览器 localStorage；不清 GitHub 提交历史/versions | 用户选项答复 | prototype v0.10；README v0.3；06-用户手册 v0.4；CHANGELOG.md | 实施并推送 | 已确认
 
 - [2026-11-29 15:57] — | 功能交付 | Claude | prototype v0.10：设置→清空本地历史记录 + ?reset=1；清除所有 gap2topic- localStorage；仅当前浏览器；Chrome 本地测试通过（旧项目/额外 key 清除、URL 去参、toast 显示）；README/手册同步 | 用户要求；Chrome 测试 | prototype.html（v0.10）；README.md（v0.3）；06-用户手册.md（v0.4）；versions 快照；CHANGELOG.md | 提交推送后线上验证 | 待确认
+
+- [2026-11-29 15:58] — | 推送完成 | Claude | 提交 73c8dea（8 个文件，+2782/−20）已推送至 origin/main；包含 prototype v0.10、README v0.3、06-用户手册 v0.4、versions 快照；本记录随第二次提交推送 | git push 成功 | dialog.md | 验证 Pages v0.10 后打开 ?reset=1 | 已确认
