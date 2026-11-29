@@ -154,3 +154,7 @@
 - [2026-11-29 15:58] — | 推送完成 | Claude | 提交 73c8dea（8 个文件，+2782/−20）已推送至 origin/main；包含 prototype v0.10、README v0.3、06-用户手册 v0.4、versions 快照；本记录随第二次提交推送 | git push 成功 | dialog.md | 验证 Pages v0.10 后打开 ?reset=1 | 已确认
 
 - [2026-11-29 16:18] — | 安全检查 | 用户/Claude | 扫描当前跟踪文件与全部 git 历史：未发现 API key、密码、token；文件内容未发现个人邮箱/电话/身份证（dialog.md 3 处 email 命中为 git@github.com 技术地址；vendor 18 位数字为 PDF.js 浮点常量误报）；发现所有提交的作者/提交者邮箱为个人邮箱 ya***@163.com，且本地 git config/SSH key 注释含该邮箱（不在仓库文件中）；未执行删除 | 用户要求；grep/git history 扫描 | 无 | 向用户确认是否重写历史/仅改未来提交 | 待确认
+
+- [2026-11-29 16:20] — | 范围确认 | 用户/Claude | 用户选择「重写历史为 GitHub noreply」：备份后改写全部提交作者/提交者邮箱并 force push；接受 commit hash 变化与 Pages 重建；先备份完整仓库 | 用户选项答复 | .git 历史；dialog.md | 执行 filter-branch + force push | 已确认
+
+- [2026-11-29 16:22] — | 隐私修复 | Claude | 已备份完整仓库至 /tmp/aipaperdb-before-email-rewrite-20261129.bundle；git filter-branch 改写 main 全部作者/提交者为 16781754+YangXinNewlife@users.noreply.github.com；force-with-lease 推送成功，远程 main d0d2fb3；本地旧 refs/reflog/gc 清理，旧邮箱本地计数 0；GitHub API 旧 SHA a3af072 仍返回 200（缓存/不可达对象，需 GitHub 支持或删库重建才能彻底清除）；Pages 仍 v0.10 | 用户选择；扫描与验证 | .git 历史；dialog.md | 如需彻底清除旧 SHA，联系 GitHub Support 或重建仓库；全局 git config/SSH key 注释仍含旧邮箱（不在仓库） | 已确认
