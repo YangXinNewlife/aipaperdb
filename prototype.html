@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gap2Topic · 交互原型 v0.8</title>
+<title>Gap2Topic · 交互原型 v0.9</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d4af37'/%3E%3Ctext x='32' y='44' font-size='36' font-family='Arial' font-weight='700' text-anchor='middle' fill='%230a0a0a'%3EG%3C/text%3E%3C/svg%3E">
 <style>
   :root {
     --bg: #080808;
@@ -119,6 +120,9 @@
   }
   .file-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
   .file-row .name { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .name-wrap { flex: 1; min-width: 0; }
+  .name-wrap .name { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .match-reason { display: block; color: var(--good-ink); font-size: 11px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .file-row .meta { color: var(--muted); font-size: 12px; white-space: nowrap; }
   .file-row.failed { border-color: rgba(224,122,122,.4); background: var(--bad-soft); }
   .progress-panel { margin-top: 18px; }
@@ -267,7 +271,7 @@
     <div class="logo" aria-hidden="true">G</div>
     <div>
       <strong>Gap2Topic</strong>
-      <small>交互原型 v0.8 · 演示数据</small>
+      <small>交互原型 v0.9 · 演示数据</small>
     </div>
   </div>
   <div class="topbar-project">
@@ -287,8 +291,12 @@
 <div id="modal-root"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+<script src="./vendor/pdf.min.js"></script>
 <script>
 const STORAGE_KEY = 'gap2topic-proto-v01';
+if (typeof pdfjsLib !== 'undefined') {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = './vendor/pdf.worker.min.js';
+}
 
 const GAP_TYPES = {
   evidence:  { label: '证据缺口', cls: 'type-evidence' },
@@ -601,6 +609,7 @@ function buildPapersFromFiles(files) {
     p.id = 'p' + (i + 1);
     p.title = `#${String(i + 1).padStart(2, '0')} ${template.title}`;
     p.fileName = f.name;
+    p.matchReason = f.matchReason || '演示文件（未做相关性判断）';
     p.status = 'parsed';
     return p;
   });
@@ -624,6 +633,9 @@ function defaultState() {
     schema: 2,
     showAllFiles: false,
     showAllFiltered: false,
+    uploading: false,
+    uploadProgress: 0,
+    uploadCurrent: '',
     removedCount: 0,
     selectedGapIds: [],
     topics: [],
@@ -675,7 +687,7 @@ function loadState() {
     if (typeof state.showAllFiltered !== 'boolean') state.showAllFiltered = false;
     if (state.failedFile) {
       if (!state.filteredFiles.some(f => f.name === state.failedFile)) {
-        state.filteredFiles.push({ id: 'legacy_failed', name: state.failedFile, size: 0, reason: '扫描版 PDF（需 OCR；原型不解析）' });
+        state.filteredFiles.push({ id: 'legacy_failed', name: state.failedFile, size: 0, reason: '扫描版 PDF（需 OCR）' });
       }
       state.failedFile = null;
     }
@@ -821,12 +833,26 @@ function renderUpload() {
   const running = state.analysis === 'running';
   const done = state.analysis === 'done';
   const files = state.files;
+  const uploadPanel = state.uploading ? `
+    <div class="progress-panel card" aria-live="polite">
+      <div style="display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-bottom:8px">
+        <strong>读取文件并判断相关性</strong>
+        <span class="muted tiny">${state.uploadProgress}%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" style="width:${state.uploadProgress}%"></div></div>
+      <p class="tiny muted" style="margin:8px 0 0">正在处理：${escapeHtml(state.uploadCurrent || '—')}</p>
+    </div>` : '';
+  const protocolWarning = location.protocol === 'file:' ? `
+    <div class="note warn" style="margin-bottom:14px">当前是本地 file:// 打开；PDF 内容判断需要浏览器允许加载 PDF.js worker。建议通过 GitHub Pages 或本地静态服务器打开（例如 <code>python3 -m http.server</code>）。</div>` : '';
   const visibleFiles = state.showAllFiles ? files : files.slice(0, 5);
   const visibleFiltered = state.showAllFiltered ? state.filteredFiles : state.filteredFiles.slice(0, 5);
   const fileRows = visibleFiles.map(f => `
     <div class="file-row">
       <span aria-hidden="true">📄</span>
-      <span class="name" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</span>
+      <span class="name-wrap">
+        <span class="name" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</span>
+        <span class="match-reason">纳入理由：${escapeHtml(f.matchReason || '演示文件（未做相关性判断）')}</span>
+      </span>
       <span class="badge status-included">已纳入</span>
       <span class="badge conf-low">PDF</span>
       <span class="meta">${fmtBytes(f.size)}</span>
@@ -849,7 +875,7 @@ function renderUpload() {
   const filteredBlock = state.filteredFiles.length ? `
     <div style="margin-top:14px">
       <div class="section-label"><h4>未纳入·过滤清单（${state.filteredFiles.length}）</h4>${filteredToggle}</div>
-      <p class="tiny muted" style="margin:0 0 8px">以下文件不进入分析；每项标注原因。仅支持 PDF；扫描版检测需 OCR，原型仅在演示数据中展示。</p>
+      <p class="tiny muted" style="margin:0 0 8px">以下文件不进入分析；每项标注原因。仅支持 PDF；与项目名称/研究方向不相关、或无法读取正文的 PDF 会被标为未纳入。</p>
       <div class="${filteredClass}">${filteredRows}${filteredMore}</div>
     </div>` : '';
   const progress = running ? `
@@ -860,7 +886,7 @@ function renderUpload() {
       </div>
       <div class="progress-track"><div class="progress-fill" style="width:${state.progress}%"></div></div>
       <div class="progress-meta"><span>${state.progress}%</span><span>预计 2–4 秒（原型模拟）</span></div>
-      <p class="tiny muted" style="margin:10px 0 0">将生成 ${state.files.length} 张论文卡片（演示模板）；不解析所选正文。真实产品会在后台解析 20–100 篇 PDF。</p>
+      <p class="tiny muted" style="margin:10px 0 0">已纳入 ${state.files.length} 个 PDF；将生成对应数量的演示论文卡片。PDF 已读取前 2 页用于相关性判断。</p>
     </div>` : '';
   const success = done ? `
     <div class="card" style="margin-top:16px;border-color:rgba(123,201,154,.35);background:var(--good-soft)">
@@ -877,7 +903,7 @@ function renderUpload() {
       <div class="page-head">
         <div>
           <h1>开始一次选题分析</h1>
-          <p>选择一批文献，工作台会把它们整理成可核对的 gap 清单、候选选题与评估报告。每个已选 PDF 生成一张演示论文卡片；不解析正文；未纳入文件会列出原因。</p>
+          <p>选择一批文献，工作台会读取每个 PDF 前 2 页文本，判断是否与项目名称/研究方向相关；已纳入 PDF 生成演示论文卡片；未纳入文件会列出原因。</p>
         </div>
         <div class="segmented" role="group" aria-label="分析模式">
           <button type="button" data-action="set-mode" data-mode="refine" class="${state.mode === 'refine' ? 'active' : ''}">精修模式</button>
@@ -886,6 +912,7 @@ function renderUpload() {
       </div>
       <div class="upload-grid">
         <div class="card">
+          ${protocolWarning}
           <div class="field">
             <label for="project-name">项目名称</label>
             <input id="project-name" class="input" value="${escapeHtml(state.projectName)}" placeholder="例如：联邦学习开题分析" autocomplete="off">
@@ -893,12 +920,16 @@ function renderUpload() {
           <div class="field">
             <label for="research-direction">研究方向 / 关键词 <span class="muted tiny">（可选）</span></label>
             <input id="research-direction" class="input" value="${escapeHtml(state.researchDirection)}" placeholder="例如：联邦学习 / 非独立同分布数据" autocomplete="off">
-            <div class="hint">用于缩小 gap 与选题范围；原型只用演示数据。</div>
+            <div class="hint">用于判断文件相关性；请先填写再选择文件。</div>
+          </div>
+          <div class="actions" style="margin:-4px 0 14px">
+            <button type="button" class="btn small" data-action="recheck-relevance" ${state.uploading ? 'disabled' : ''}>重新判断相关性</button>
+            <span class="hint">修改项目名称/研究方向后，点此更新纳入理由</span>
           </div>
           <div class="dropzone" data-dropzone>
             <div class="dz-icon" aria-hidden="true">⬆️</div>
             <h3>选择或拖入 PDF 文件</h3>
-            <p>支持多选；建议 20–100 篇。仅支持 PDF；非 PDF、空文件、重复文件、超过 100 篇会被标记为未纳入并标注原因。扫描版检测需 OCR，仅在演示数据中展示。</p>
+            <p>支持多选；建议 20–100 篇。仅支持 PDF；非 PDF、空文件、重复文件、超过 100 篇、与项目名称/研究方向不相关、无法读取正文（扫描版/无文本）会被标记为未纳入并标注原因。</p>
             <button type="button" class="btn primary" data-action="select-files">选择 PDF 文件</button>
             <button type="button" class="btn" data-action="demo-files">载入演示文件</button>
           </div>
@@ -908,15 +939,16 @@ function renderUpload() {
             <span><span class="badge status-notincluded">未纳入</span> 不进入分析，右侧为原因</span>
             <span><span class="badge status-excluded">已排除</span> 曾纳入后被移除，可撤销</span>
           </div>
+          ${uploadPanel}
           <div class="section-label"><h4>已纳入分析（${files.length}）</h4>${acceptedToggle}</div>
           <div class="${acceptedClass}" id="file-list">
-            ${files.length ? fileRows + acceptedMore : `<div class="empty"><strong>${state.filteredFiles.length ? '没有可分析的 PDF' : '还没有选择文件'}</strong>${state.filteredFiles.length ? '请查看下方未纳入清单的原因。' : '选择自己的 PDF，或先载入演示文件体验流程。'}</div>`}
+            ${files.length ? fileRows + acceptedMore : state.uploading ? '<div class="empty"><strong>正在读取文件…</strong>完成后会显示纳入/未纳入清单。</div>' : `<div class="empty"><strong>${state.filteredFiles.length ? '没有可分析的 PDF' : '还没有选择文件'}</strong>${state.filteredFiles.length ? '请查看下方未纳入清单的原因。' : '选择自己的 PDF，或先载入演示文件体验流程。'}</div>`}
           </div>
           ${filteredBlock}
           <div class="divider"></div>
           <div class="actions" style="justify-content:space-between">
             <span class="muted tiny">${files.length ? `已纳入 ${files.length} 个 PDF · 合计 ${fmtBytes(files.reduce((s, f) => s + (f.size || 0), 0))}` : '已纳入 0 个 PDF'}${state.filteredFiles.length ? ` · 未纳入 ${state.filteredFiles.length} 个` : ''}</span>
-            <button type="button" class="btn primary" data-action="start-analysis" ${running || !files.length ? 'disabled' : ''}>${running ? '分析中…' : done ? '重新分析' : '开始分析'}</button>
+            <button type="button" class="btn primary" data-action="start-analysis" ${running || state.uploading || !files.length ? 'disabled' : ''}>${state.uploading ? '读取中…' : running ? '分析中…' : done ? '重新分析' : '开始分析'}</button>
           </div>
           ${progress}
           ${success}
@@ -926,13 +958,13 @@ function renderUpload() {
           <div class="card">
           <h3 style="margin:0 0 8px">本次分析会产出</h3>
           <ul style="padding-left:18px;margin:0 0 14px">
-            <li>每个已选 PDF 生成一张论文卡片（演示模板）</li>
+            <li>每个已纳入 PDF 生成一张论文卡片（演示模板）</li>
             <li>6 条 gap，按 7 类分型，附原文证据</li>
             <li>4 个候选选题，含研究问题、创新点、可行性、风险</li>
             <li>四维评估与排序</li>
             <li>行动建议与可导出报告</li>
           </ul>
-          <div class="note">原型使用演示模板，不解析所选文件；每个已选 PDF 生成一张卡片；未纳入文件列出原因。所有按钮均可点击，建议按试用脚本体验。</div>
+          <div class="note">原型会读取 PDF 前 2 页做相关性判断；已纳入 PDF 生成演示卡片；gap 与选题为演示数据；未纳入文件列出原因。所有按钮均可点击，建议按试用脚本体验。</div>
           <div class="divider"></div>
           <h4 style="margin:0 0 6px">试用提示</h4>
           <p class="tiny muted" style="margin:0">先选择文件（或用演示文件），点「开始分析」；完成后按步骤条走完 Gap → 选题 → 报告。</p>
@@ -953,7 +985,7 @@ function renderPaperCard(p) {
   ];
   const visible = open ? fields : [fields[0], fields[1], fields[4]];
   return `<article class="paper-card ${state.highlightedPaper === p.id ? 'highlight' : ''}" id="paper-${p.id}">
-    <div class="actions" style="margin-bottom:6px"><span class="badge status-included">已纳入</span></div>
+    <div class="actions" style="margin-bottom:6px"><span class="badge status-included">已纳入</span><span class="muted tiny">纳入理由：${escapeHtml(p.matchReason || '演示文件（未做相关性判断）')}</span></div>
     <h3>${escapeHtml(p.title)}</h3>
     <div class="paper-meta">${escapeHtml(p.authors)} · ${p.year} · ${escapeHtml(p.venue)} · DOI: ${escapeHtml(p.doi)} · 来源文件：${escapeHtml(p.fileName || '—')} · 证据位置：${escapeHtml(p.location)}</div>
     <dl class="paper-fields">
@@ -975,7 +1007,7 @@ function renderPapers() {
   const filteredCard = filtered ? `
     <div class="card" style="border-color:rgba(224,122,122,.4);background:var(--bad-soft);margin-bottom:14px">
       <h3 style="margin:0 0 6px">未纳入·过滤清单（${filtered}）</h3>
-      <p class="tiny muted" style="margin:0 0 8px">以下文件不进入分析；每项标注原因。仅支持 PDF；扫描版检测需 OCR，原型仅在演示数据中展示。</p>
+      <p class="tiny muted" style="margin:0 0 8px">以下文件不进入分析；每项标注原因。仅支持 PDF；与项目名称/研究方向不相关、或无法读取正文的 PDF 会被标为未纳入。</p>
       <ul class="list-reset">
         ${state.filteredFiles.map(f => `<li><span class="badge status-notincluded">未纳入</span> <strong>${escapeHtml(f.name)}</strong> <span class="muted tiny">原因：${escapeHtml(f.reason)}</span>${/扫描/.test(f.reason) ? ` <button type="button" class="btn small" data-action="retry-filtered" data-id="${escapeHtml(f.id)}">重试（模拟）</button>` : ''}</li>`).join('')}
       </ul>
@@ -988,7 +1020,7 @@ function renderPapers() {
       <div class="page-head">
         <div>
           <h1>论文卡片</h1>
-          <p>所有已选 PDF 均生成演示卡片；未纳入的文件单独列出原因。每条结论都标注了来源文件与证据位置。</p>
+          <p>所有已纳入 PDF 均生成演示卡片；未纳入的文件单独列出原因。每条结论都标注了来源文件与证据位置。</p>
         </div>
         <div class="actions">
           <button type="button" class="btn" data-action="coverage">覆盖清单</button>
@@ -1210,7 +1242,7 @@ function renderReport() {
           <h2>${escapeHtml(state.projectName || '未命名项目')} · 选题分析报告</h2>
           <p class="tiny muted">生成日期：2026-11-29 · 模式：${state.mode === 'fast' ? '快速' : '精修'} · 演示数据</p>
           <h3>分析概览</h3>
-          <p>已纳入 ${state.papers.length} 篇；未纳入（过滤） ${state.filteredFiles.length} 篇；识别 ${GAPS.length} 条研究缺口；生成 ${ranked.length} 个候选选题。每个已选 PDF 生成一张演示卡片；不解析所选正文。</p>
+          <p>已纳入 ${state.papers.length} 篇；未纳入（过滤） ${state.filteredFiles.length} 篇；识别 ${GAPS.length} 条研究缺口；生成 ${ranked.length} 个候选选题。每个已纳入 PDF 生成一张演示卡片；卡片/gap/选题为演示数据。</p>
           ${state.filteredFiles.length ? `<h3>未纳入（过滤清单）</h3><ul>${state.filteredFiles.map(f => `<li><span class="badge status-notincluded">未纳入</span> ${escapeHtml(f.name)} — 原因：${escapeHtml(f.reason)}</li>`).join('')}</ul>` : ''}
           <h3>研究缺口清单</h3>
           <table><thead><tr><th>类型</th><th>缺口</th><th>置信度</th><th>证据数</th></tr></thead><tbody>${gapRows}</tbody></table>
@@ -1218,7 +1250,7 @@ function renderReport() {
           <table><thead><tr><th>排名</th><th>选题</th><th>四维分</th><th>综合分</th></tr></thead><tbody>${topicRows}</tbody></table>
           <h3>选题详情</h3>
           ${topicDetails}
-          ${advisor ? `<h3>方法与覆盖说明</h3><p>本报告按已选 PDF 数量生成演示论文卡片（模板内容），并附 6 条人工构造的 gap；真实产品会在批量 PDF 上执行解析、逐篇抽取、gap 分型与选题评估，并记录模型/提示词版本。覆盖：已纳入 ${state.papers.length} 篇，未纳入（过滤） ${state.filteredFiles.length} 篇，已排除 ${state.removedCount || 0} 篇。</p>` : ''}
+          ${advisor ? `<h3>方法与覆盖说明</h3><p>本报告按已纳入 PDF 数量生成演示论文卡片（模板内容），并附 6 条人工构造的 gap；真实产品会在批量 PDF 上执行解析、逐篇抽取、gap 分型与选题评估，并记录模型/提示词版本。覆盖：已纳入 ${state.papers.length} 篇，未纳入（过滤） ${state.filteredFiles.length} 篇，已排除 ${state.removedCount || 0} 篇。</p>` : ''}
           ${evidenceAppendix}
           <h3>局限</h3>
           <ul><li>原型使用演示数据，不代表真实分析质量。</li><li>评分是 PM 构造的四维 rubric，需在真实试点中校准。</li><li>工具不替代导师判断；选题创新性最终由用户与导师确认。</li></ul>
@@ -1385,14 +1417,14 @@ function renderModal() {
   const m = state.modal;
   let body = '';
   if (m.type === 'help') {
-    body = `<h2>帮助</h2><p>这是 Gap2Topic 的交互原型 v0.8，不是成品。所有数据为演示数据；选择文件只读取清单，不解析正文、不上传。建议按试用脚本体验完整流程。</p>
+    body = `<h2>帮助</h2><p>这是 Gap2Topic 的交互原型 v0.9，不是成品。选择文件会读取 PDF 前 2 页文本，用于判断是否与项目名称/研究方向相关；论文卡片/gap/选题仍为演示数据；文件不上传。建议按试用脚本体验完整流程。</p>
       <ul><li>步骤条可前后切换；未完成前置步骤会提示。</li><li>每个按钮都有响应；证据可点开抽屉。</li><li>报告页可下载 Markdown 或打印为 PDF。</li></ul>
       <div class="modal-actions"><button type="button" class="btn primary" data-action="close-modal">知道了</button></div>`;
   } else if (m.type === 'settings') {
     body = `<h2>设置</h2>
       <p><strong>项目：</strong>${escapeHtml(state.projectName || '未命名项目')}</p>
       <p><strong>模式：</strong>${state.mode === 'fast' ? '快速模式' : '精修模式'} · <strong>数据：</strong>演示数据</p>
-      <div class="note">文件只在浏览器内读取文件名/大小/类型；不上传、不解析、不持久化正文。</div>
+      <div class="note">文件在浏览器内读取前 2 页文本用于相关性判断；不上传、不持久化正文；卡片/gap/选题为演示数据。</div>
       <div class="modal-actions">
         <button type="button" class="btn" data-action="new-project">新建项目</button>
         <button type="button" class="btn danger" data-action="delete-project">删除项目</button>
@@ -1422,7 +1454,7 @@ function renderModal() {
     body = `<h2>移除这篇文献？</h2><p>${escapeHtml(p ? p.title : '')}</p><p class="tiny">移除后可在论文卡片页撤销；覆盖清单会更新。</p>
       <div class="modal-actions"><button type="button" class="btn" data-action="close-modal">取消</button><button type="button" class="btn danger" data-action="confirm-remove" data-id="${m.paperId}">移除</button></div>`;
   } else if (m.type === 'coverage') {
-    const included = state.papers.map(p => `<li>${escapeHtml(p.title)}${p.fileName ? ` <span class="muted tiny">（${escapeHtml(p.fileName)}）</span>` : ''}</li>`).join('');
+    const included = state.papers.map(p => `<li>${escapeHtml(p.title)}${p.fileName ? ` <span class="muted tiny">（${escapeHtml(p.fileName)}）</span>` : ''}${p.matchReason ? ` <span class="muted tiny">· 纳入理由：${escapeHtml(p.matchReason)}</span>` : ''}</li>`).join('');
     const filtered = state.filteredFiles.map(f => `<li><span class="badge status-notincluded">未纳入</span> ${escapeHtml(f.name)} — <span class="muted">原因：${escapeHtml(f.reason)}</span></li>`).join('');
     body = `<h2>覆盖清单</h2>
       <p>已纳入 ${state.papers.length} 篇 · 未纳入（过滤） ${state.filteredFiles.length} 篇 · 已排除 ${state.removedCount || 0} 篇</p>
@@ -1544,46 +1576,170 @@ function resetProject(isDelete) {
   toast(isDelete ? '项目已删除' : '已新建项目');
 }
 
-function handleFiles(fileList) {
+const RELEVANCE_STOP = new Set([
+  '开题', '分析', '研究', '选题', '报告', '论文', '项目', '数据', '方法', '问题', '学习',
+  'the', 'and', 'of', 'for', 'with', 'data', 'paper', 'papers', 'research', 'study', 'analysis', 'gap'
+]);
+
+function buildRelevanceKeywords(projectName, researchDirection) {
+  const raw = [projectName, researchDirection].join(' / ');
+  const parts = raw.split(/[\/,，、;；|]+|\s+/).map(s => s.trim()).filter(Boolean);
+  const keywords = new Set();
+  const synonyms = [
+    { test: /联邦学习|federated learning/i, add: ['联邦学习', 'federated learning', 'federated'] },
+    { test: /非独立同分布|non[- ]?iid/i, add: ['非独立同分布', 'non-iid', 'non-iid data', 'heterogeneous'] }
+  ];
+  parts.forEach(part => {
+    const variants = new Set([part]);
+    const stripped = part.replace(/(开题分析|开题|分析|研究|选题|报告|论文|项目|数据|方法|问题)$/g, '').trim();
+    if (stripped.length >= 2) variants.add(stripped);
+    variants.forEach(p => {
+      if (p.length >= 2 && !RELEVANCE_STOP.has(p.toLowerCase())) keywords.add(p);
+    });
+    synonyms.forEach(s => {
+      if (s.test.test(part)) s.add.forEach(k => keywords.add(k));
+    });
+  });
+  return [...keywords].filter(k => k.length >= 2 && !RELEVANCE_STOP.has(k.toLowerCase()));
+}
+
+function matchRelevance(text, keywords) {
+  const lower = String(text || '').toLowerCase();
+  return keywords.filter(k => lower.includes(k.toLowerCase()));
+}
+
+async function extractPdfText(file) {
+  if (typeof pdfjsLib === 'undefined') throw new Error('PDF 解析组件未加载');
+  const data = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data }).promise;
+  try {
+    let out = '';
+    const pages = Math.min(2, pdf.numPages);
+    for (let p = 1; p <= pages; p++) {
+      const page = await pdf.getPage(p);
+      const content = await page.getTextContent();
+      out += content.items.map(it => it.str || '').join(' ') + '\n';
+      if (out.length > 4000) break;
+    }
+    return out.slice(0, 4000);
+  } finally {
+    try { await pdf.destroy(); } catch (e) { /* ignore */ }
+  }
+}
+
+function recheckRelevance() {
+  if (state.uploading) { toast('正在读取文件，请稍候'); return; }
+  const keywords = buildRelevanceKeywords(state.projectName, state.researchDirection);
+  if (!keywords.length) { toast('请先填写项目名称或研究方向'); return; }
+  const stillAccepted = [];
+  const movedOut = [];
+  state.files.forEach(f => {
+    if (!f.textSample) { stillAccepted.push(f); return; }
+    const hits = matchRelevance(f.textSample, keywords);
+    if (hits.length) stillAccepted.push({ ...f, matchReason: '命中：' + hits.join('、') });
+    else movedOut.push({ id: f.id, name: f.name, size: f.size, textSample: f.textSample, reason: '与项目名称/研究方向不相关（未命中关键词）' });
+  });
+  const stillFiltered = [];
+  const movedIn = [];
+  state.filteredFiles.forEach(f => {
+    if (!f.textSample) { stillFiltered.push(f); return; }
+    const hits = matchRelevance(f.textSample, keywords);
+    if (hits.length) movedIn.push({ id: f.id, name: f.name, size: f.size, type: 'application/pdf', textSample: f.textSample, matchReason: '命中：' + hits.join('、') });
+    else stillFiltered.push({ ...f, reason: '与项目名称/研究方向不相关（未命中关键词）' });
+  });
+  state.files = stillAccepted.concat(movedIn);
+  state.filteredFiles = stillFiltered.concat(movedOut);
+  save(); render();
+  toast(`相关性判断已更新：已纳入 ${state.files.length} 个，未纳入 ${state.filteredFiles.length} 个`);
+}
+
+async function handleFiles(fileList) {
+  if (state.uploading) { toast('正在读取文件，请稍候'); return; }
   if (!fileList || !fileList.length) return;
+  if (typeof pdfjsLib === 'undefined') { toast('PDF 解析组件未加载；请通过 HTTP(S) 或 GitHub Pages 打开原型'); return; }
+  const keywords = buildRelevanceKeywords(state.projectName, state.researchDirection);
+  if (!keywords.length) { toast('请先填写项目名称或研究方向，再选择文件'); return; }
   const incoming = Array.from(fileList);
   const existingKeys = new Set(state.files.map(f => f.name + '::' + f.size));
   const filteredKeys = new Set(state.filteredFiles.map(f => f.name + '::' + f.size));
   const accepted = [];
   const filtered = [];
-  incoming.forEach((f) => {
-    const key = f.name + '::' + f.size;
-    let reason = null;
-    if (!(f.type === 'application/pdf' || /\.pdf$/i.test(f.name))) reason = '非 PDF 文件（仅支持 .pdf）';
-    else if (f.size === 0) reason = '空文件（0 字节）';
-    else if (existingKeys.has(key) || filteredKeys.has(key)) reason = '重复文件（同名同大小）';
-    else if (state.files.length + accepted.length >= 100) reason = '超过 100 篇上限';
-    if (reason) {
-      if (!filteredKeys.has(key)) {
-        filtered.push({
-          id: 'ff_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          name: f.name, size: f.size, reason
-        });
-        filteredKeys.add(key);
+  state.uploading = true;
+  state.uploadProgress = 0;
+  state.uploadCurrent = '准备读取';
+  render();
+  try {
+    for (let i = 0; i < incoming.length; i++) {
+      const f = incoming[i];
+      state.uploadCurrent = f.name;
+      state.uploadProgress = Math.round((i / incoming.length) * 100);
+      render();
+      const key = f.name + '::' + f.size;
+      let reason = null;
+      let textSample = '';
+      if (!(f.type === 'application/pdf' || /\.pdf$/i.test(f.name))) reason = '非 PDF 文件（仅支持 .pdf）';
+      else if (f.size === 0) reason = '空文件（0 字节）';
+      else if (existingKeys.has(key) || filteredKeys.has(key)) reason = '重复文件（同名同大小）';
+      else if (state.files.length + accepted.length >= 100) reason = '超过 100 篇上限';
+      if (!reason) {
+        try {
+          textSample = await extractPdfText(f);
+        } catch (e) {
+          reason = '无法读取正文（PDF 解析失败）';
+        }
+        if (!reason) {
+          if (!textSample || !textSample.trim()) {
+            reason = '无法读取正文（扫描版/无文本）';
+          } else {
+            const hits = matchRelevance(textSample, keywords);
+            if (hits.length) {
+              accepted.push({
+                id: 'f_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 6),
+                name: f.name, size: f.size, type: 'application/pdf', textSample,
+                matchReason: '命中：' + hits.join('、')
+              });
+              existingKeys.add(key);
+            } else {
+              reason = '与项目名称/研究方向不相关（未命中关键词）';
+            }
+          }
+        }
       }
-      return;
+      if (reason) {
+        if (!filteredKeys.has(key)) {
+          filtered.push({
+            id: 'ff_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            name: f.name, size: f.size, reason,
+            textSample: /不相关/.test(reason) ? textSample : ''
+          });
+          filteredKeys.add(key);
+        }
+      }
+      state.uploadProgress = Math.round(((i + 1) / incoming.length) * 100);
+      render();
+      await new Promise(r => setTimeout(r, 120));
     }
-    accepted.push({
-      id: 'f_' + Date.now() + '_' + accepted.length + '_' + Math.random().toString(36).slice(2, 6),
-      name: f.name, size: f.size, type: f.type || 'application/pdf'
-    });
-    existingKeys.add(key);
-  });
-  state.files.push(...accepted);
-  state.filteredFiles.push(...filtered);
-  const parts = [];
-  if (accepted.length) parts.push(`已加入 ${accepted.length} 个 PDF`);
-  if (filtered.length) parts.push(`未纳入 ${filtered.length} 个（原因见文件区）`);
-  toast(parts.length ? parts.join('；') : '没有新增文件（重复文件已在未纳入清单中）');
-  save(); render();
+    state.files.push(...accepted);
+    state.filteredFiles.push(...filtered);
+    state.uploading = false;
+    state.uploadProgress = 100;
+    state.uploadCurrent = '';
+    save(); render();
+    const parts = [];
+    if (accepted.length) parts.push(`已纳入 ${accepted.length} 个 PDF`);
+    if (filtered.length) parts.push(`未纳入 ${filtered.length} 个（原因见文件区）`);
+    toast(parts.length ? parts.join('；') : '没有新增文件（重复文件已在未纳入清单中）');
+  } catch (e) {
+    state.uploading = false;
+    state.uploadProgress = 0;
+    state.uploadCurrent = '';
+    render();
+    toast('读取文件失败：' + (e.message || e));
+  }
 }
 
 function loadDemoFiles() {
+  if (state.uploading) { toast('正在读取文件，请稍候'); return; }
   const demos = [
     ['fedavg_survey_2023.pdf', 2450000],
     ['scaffold_2020.pdf', 1820000],
@@ -1601,14 +1757,14 @@ function loadDemoFiles() {
   let added = 0;
   demos.forEach(([name, size], i) => {
     if (!state.files.some(f => f.name === name) && !state.filteredFiles.some(f => f.name === name)) {
-      state.files.push({ id: 'demo_' + i, name, size, type: 'application/pdf' });
+      state.files.push({ id: 'demo_' + i, name, size, type: 'application/pdf', matchReason: '演示文件（未做相关性判断）' });
       added++;
     }
   });
   let filtered = 0;
   const scanName = 'scanned_legacy_fedavg.pdf';
   if (!state.files.some(f => f.name === scanName) && !state.filteredFiles.some(f => f.name === scanName)) {
-    state.filteredFiles.push({ id: 'demo_scan', name: scanName, size: 980000, reason: '扫描版 PDF（需 OCR；原型不解析）' });
+    state.filteredFiles.push({ id: 'demo_scan', name: scanName, size: 980000, reason: '扫描版 PDF（需 OCR；演示项）' });
     filtered++;
   }
   toast(added || filtered
@@ -1721,7 +1877,7 @@ function buildReportMarkdown() {
   });
   lines.push('## 局限');
   lines.push('');
-  lines.push('- 本报告为交互原型演示，使用内置演示数据，不解析用户所选文件。');
+  lines.push('- 本报告为交互原型演示；PDF 仅用于相关性判断，卡片/gap/选题为演示数据。');
   lines.push('- 评分为四维 rubric（新颖性 30% / 可行性 25% / 价值 30% / 风险 15%，风险反向计分）。');
   lines.push('- 工具不替代导师判断；选题创新性最终由用户与导师确认。');
   lines.push('');
@@ -1729,7 +1885,7 @@ function buildReportMarkdown() {
     lines.push('## 方法与覆盖');
     lines.push('');
     lines.push(`- 已纳入 ${state.papers.length} 篇，未纳入（过滤） ${state.filteredFiles.length} 篇，已排除 ${state.removedCount || 0} 篇。`);
-    lines.push('- 原型按已选 PDF 数量生成演示论文卡片（模板内容），并附 6 条人工构造 gap；真实产品会在批量 PDF 上执行解析、逐篇抽取、gap 分型与选题评估。');
+    lines.push('- 原型按已纳入 PDF 数量生成演示论文卡片（模板内容），并附 6 条人工构造 gap；真实产品会在批量 PDF 上执行解析、逐篇抽取、gap 分型与选题评估。');
     lines.push('');
     lines.push('## 证据附录');
     lines.push('');
@@ -1791,6 +1947,7 @@ document.addEventListener('click', (e) => {
     }
     case 'toggle-show-files': state.showAllFiles = !state.showAllFiles; save(); render(); break;
     case 'toggle-show-filtered': state.showAllFiltered = !state.showAllFiltered; save(); render(); break;
+    case 'recheck-relevance': recheckRelevance(); break;
     case 'start-analysis': startAnalysis(); break;
     case 'new-project': state.modal = { type: 'newConfirm' }; render(); break;
     case 'new-confirm': resetProject(false); break;

@@ -128,3 +128,11 @@
 - [2026-11-29 15:13] — | 站点准备 | Claude | 新增 index.html v0.1（跳转 prototype.html）与 .nojekyll；已准备 GitHub Pages main/(root) 发布；当前 Pages 未启用（404），需用户在 Settings→Pages 选择 main/(root) 或提供管理凭据授权 API 开启 | 用户要求；curl Pages 404 | index.html（新建）；.nojekyll（新建）；CHANGELOG.md | 提交推送；用户启用 Pages 后验证 URL | 已确认
 
 - [2026-11-29 15:14] — | 推送完成 | Claude | 提交 4cf3d55（.nojekyll/index.html/CHANGELOG/dialog，4 个文件 +54）已推送至 origin/main；Pages 未启用（404），等待用户在 Settings→Pages 选择 main/(root)；本记录随第二次提交推送 | git push 成功 | dialog.md | 用户启用 Pages 后验证 https://yangxinnewlife.github.io/aipaperdb/ | 已确认
+
+- [2026-11-29 15:30] — | 需求变更 | 用户/Claude | 用户要求在文件上传时补充进度条，并对上传 PDF 做内容判断：纳入理由需与项目名称/研究方向相关，相关才纳入、不相关不纳入；实现：本地 PDF.js 读取前 2 页文本、关键词匹配、上传进度、纳入理由、重新判断；同步 04-PRD v0.5、06-用户手册 v0.3、README v0.2；补建 v0.8/v0.4/手册v0.2/READMEv0.1 快照 | 用户提示词全文：「选择或拖入PDF文件的文件上传时补充进度条以及对上传的文件做内容判断，内入理由要与我的项目名字记研究方向相关才纳入，不相关，不纳入。」 | prototype.html（v0.9）；vendor；04-PRD.md（v0.5）；06-用户手册.md（v0.3）；README.md（v0.2）；CHANGELOG.md | Chrome 实测并交付 | 已确认
+
+- [2026-11-29 15:32] — | 版本修正 | Claude | 编辑前未及时快照 prototype v0.8、04-PRD v0.4、06-用户手册 v0.2、README v0.1；已从 git 历史（8dff108/638bba8）恢复至 versions/，后续按纪律先快照再改 | 自查 | versions/ 对应快照 | 无 | 已确认
+
+- [2026-11-29 15:35] — | 功能交付 | Claude | prototype v0.9：上传进度条 + PDF 前 2 页文本相关性判断；相关才纳入并显示命中理由，不相关/无文本未纳入；支持重新判断；Chrome 实测 4 相关 PDF 纳入/4 不相关+1 非PDF 未纳入；改方向后重新判断可互换；卡片/报告显示纳入理由；PRD/手册/README 同步 | 用户需求；Chrome 实测 | prototype.html（v0.9）；vendor；04-PRD.md（v0.5）；06-用户手册.md（v0.3）；README.md（v0.2）；CHANGELOG.md | 用户浏览器复核；如需发布 GitHub Pages 需提交推送 | 待确认
+
+- [2026-11-29 15:41] — | 提交请求 | 用户/Claude | 用户要求「提交」：提交当前全部变更（prototype v0.9 + vendor PDF.js、04-PRD v0.5、06-用户手册 v0.3、README v0.2、versions 快照、CHANGELOG、dialog）至 origin/main | 用户提示词全文：「提交」 | 待提交文件 | git add/commit/push；完成后登记 commit hash | 已确认
