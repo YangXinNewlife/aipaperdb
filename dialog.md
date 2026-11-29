@@ -152,3 +152,5 @@
 - [2026-11-29 15:57] — | 功能交付 | Claude | prototype v0.10：设置→清空本地历史记录 + ?reset=1；清除所有 gap2topic- localStorage；仅当前浏览器；Chrome 本地测试通过（旧项目/额外 key 清除、URL 去参、toast 显示）；README/手册同步 | 用户要求；Chrome 测试 | prototype.html（v0.10）；README.md（v0.3）；06-用户手册.md（v0.4）；versions 快照；CHANGELOG.md | 提交推送后线上验证 | 待确认
 
 - [2026-11-29 15:58] — | 推送完成 | Claude | 提交 73c8dea（8 个文件，+2782/−20）已推送至 origin/main；包含 prototype v0.10、README v0.3、06-用户手册 v0.4、versions 快照；本记录随第二次提交推送 | git push 成功 | dialog.md | 验证 Pages v0.10 后打开 ?reset=1 | 已确认
+
+- [2026-11-29 16:18] — | 安全检查 | 用户/Claude | 扫描当前跟踪文件与全部 git 历史：未发现 API key、密码、token；文件内容未发现个人邮箱/电话/身份证（dialog.md 3 处 email 命中为 git@github.com 技术地址；vendor 18 位数字为 PDF.js 浮点常量误报）；发现所有提交的作者/提交者邮箱为个人邮箱 ya***@163.com，且本地 git config/SSH key 注释含该邮箱（不在仓库文件中）；未执行删除 | 用户要求；grep/git history 扫描 | 无 | 向用户确认是否重写历史/仅改未来提交 | 待确认
