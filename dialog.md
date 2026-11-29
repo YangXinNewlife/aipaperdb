@@ -120,3 +120,5 @@
 - [2026-11-29 15:07] — | 文档创建 | 用户/Claude | 用户要求「补充完整信息」；创建 README.md v0.1，包含项目简介、当前状态、快速开始、五步流程、纳入规则与三色标识、文档地图、版本对照与回滚、目录结构、工作纪律、试用与反馈、已知限制、常见问题；提交推送以在 GitHub 首页展示 | 用户提示词全文：「补充完整信息」；上一轮 README 缺失核查 | README.md（待创建）；CHANGELOG.md；dialog.md | 编写、登记、提交、推送 | 已确认
 
 - [2026-11-29 15:08] — | 文档交付 | Claude | 创建 README.md v0.1（完整项目总览/状态/快速开始/五步流程/纳入规则/文档地图/版本与回滚/目录/纪律/试用/限制/FAQ）；更新 CHANGELOG；准备提交推送 | 用户要求；现有文档 | README.md（新建）；CHANGELOG.md | 提交并推送至 origin/main | 已确认
+
+- [2026-11-29 15:08] — | 推送完成 | Claude | 提交 638bba8（README.md v0.1 + CHANGELOG + dialog，3 个文件 +311）已推送至 origin/main；远程 main 由 88ccfc4 更新为 638bba8；README 现在应在 GitHub 首页展示；本记录随第二次提交推送 | git push 成功 | dialog.md | 保持台账同步；检查 GitHub 首页 README | 已确认
