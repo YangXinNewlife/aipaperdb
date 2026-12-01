@@ -176,3 +176,5 @@
 - [2026-11-29 16:45] — | 残留说明 | Claude | 两项无法在本轮彻底清除：① 旧提交 SHA a3af072 仍可被 GitHub API 200 访问（旧邮箱元数据），git 操作无法删除，需 GitHub Support 或删库重建；② Pages 已排除内部文档，但仓库仍公开，github.com/raw 仍可访问这些文件；仓库级隐藏需改私有仓库或移除文件。本轮未执行破坏性操作 | GitHub API/curl 验证；仓库可见性核查 | 无 | 如用户要求，再评估联系 GitHub Support、删库重建或改私有 | 待确认
 
 - [2026-11-29 16:47] — | favicon 补齐 | Claude | 线上验证发现页面已无 favicon 请求，但直接访问 /favicon.ico 仍 404；新增真实 favicon.ico（16/32/48，金底黑 G）作为兜底；页面内联 SVG 保留，不修改 index/prototype 版本 | 用户要求「所有问题都处理完成」；curl 直接 URL 验证 | favicon.ico；CHANGELOG.md | 推送后验证 /favicon.ico 200、站点与排除规则不变 | 待确认
+
+- [2026-11-29 16:48] — | favicon 验证 | Claude | favicon.ico 已部署：直接访问 200（image/vnd.microsoft.icon，4438 bytes）；root/prototype/vendor/pdf.min.js 200；dialog.md 仍 404；Pages 排除规则未受影响 | curl 轮询：16:47:35 404 → 16:48:13 200；HEAD 校验 | favicon.ico；CHANGELOG.md | 无 | 已确认
